@@ -47,3 +47,11 @@ export type ProductArt =
   | "beanie"
   | "calze"
   | "marsupio";
+
+export interface RevealDrop {
+  id: string;
+  number: number;
+  title: string;
+  opensAt: string;
+  items: { id: string; title: string; note: string; imageUrl: string | null }[];
+}

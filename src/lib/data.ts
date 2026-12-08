@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, isDbConfigured } from "./supabase";
 import { demoCatalog, demoDrop } from "./demo";
-import type { CatalogProduct, Drop, DropStatus } from "./types";
+import type { CatalogProduct, Drop, DropStatus, RevealDrop } from "./types";
 
 /**
  * Drop attuale (il più recente). Non è in cache: i pezzi rimasti
@@ -32,6 +32,20 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
   }
   const list = (data as CatalogProduct[] | null) ?? [];
   return list.length ? list : demoCatalog;
+}
+
+/** Drop passati con quello che c'era dentro. */
+export async function getReveals(): Promise<RevealDrop[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("reveals");
+  if (!isDbConfigured()) return [];
+  const { data, error } = await db().rpc("list_reveals");
+  if (error) {
+    console.error("list_reveals", error);
+    return [];
+  }
+  return (data as RevealDrop[] | null) ?? [];
 }
 
 /**

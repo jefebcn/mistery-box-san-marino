@@ -118,3 +118,16 @@ export const legalNav = [
   { href: "/termini", label: "Termini e condizioni" },
   { href: "/cookie", label: "Cookie" },
 ] as const;
+
+/**
+ * Dati legali del venditore, usati in privacy, termini e note legali.
+ * TODO: da completare prima del lancio e da far verificare a un professionista.
+ */
+export const legal = {
+  draft: true,
+  company: "[Ragione sociale]",
+  address: "[Sede legale], Repubblica di San Marino",
+  coe: "[Codice operatore economico]",
+  email: site.email,
+  lastUpdate: "8 dicembre 2026",
+} as const;
