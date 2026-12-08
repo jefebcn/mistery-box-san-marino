@@ -138,7 +138,7 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
                 onChange={() => setFulfillment(`ritiro_${s.id}` as Fulfillment)}
                 name={`${uid}-ful`}
                 title={`Ritiro da ${s.name}`}
-                text={`Gratis. San Marino${s.address !== "Indirizzo in arrivo" ? `, ${s.address}` : ""}. Ti avvisiamo quando è pronta.`}
+                text={`Gratis. ${s.address}. Ti avvisiamo quando è pronto.`}
               />
             ))}
           </div>

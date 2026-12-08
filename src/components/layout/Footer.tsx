@@ -70,6 +70,10 @@ export function Footer() {
               </a>
             </div>
             <p className="mt-3 text-sm">
+              <a href={site.whatsapp.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                WhatsApp {site.whatsapp.display}
+              </a>
+              <br />
               <a href={`mailto:${site.email}`} className="hover:underline">{site.email}</a>
             </p>
           </div>

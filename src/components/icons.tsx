@@ -8,6 +8,25 @@ export function InstagramIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+/** Fumetto con cornetta, stile linea come le altre icone. */
+export function WhatsAppIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M4 20l1.2-3.6A8.5 8.5 0 1 1 8 19.2L4 20z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 8.6c0 3 2.4 5.9 5.6 6.6l1.2-1.4-1.9-1-0.9 0.8c-1-.5-2-1.5-2.5-2.5l.8-.9-1-1.9L9 8.6z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export function TikTokIcon({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">

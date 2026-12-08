@@ -20,28 +20,30 @@ export const site = {
   },
   // TODO: email da confermare
   email: "info@misteryboxsanmarino.com",
+  whatsapp: { display: "+39 351 333 9543", url: "https://wa.me/393513339543" },
 } as const;
 
-/** Negozi: compaiono solo in "Dove siamo", nel ritiro al checkout e nel footer. */
+/**
+ * Negozi: compaiono in "Dove siamo", nel ritiro al checkout e nel footer.
+ * Un campo vuoto non si mostra (al posto degli orari c'è il link a WhatsApp).
+ * Dati presi dai siti ufficiali pepitoseyewear.com/contact e mikstore.it/contatti.
+ */
 export const stores = [
   {
     id: "pepitos",
     name: "Pepitos",
     kind: "Occhiali",
     website: "https://pepitoseyewear.com",
-    // TODO: indirizzo, orari e mappa in arrivo
-    address: "Indirizzo in arrivo",
-    hours: "Orari in arrivo",
-    mapUrl: "",
+    address: "Contrada Santa Croce 32, centro storico, Città di San Marino",
+    hours: "",
   },
   {
     id: "mik",
     name: "Mik Store",
     kind: "Streetwear e occhiali",
     website: "https://mikstore.it",
-    address: "Indirizzo in arrivo",
-    hours: "Orari in arrivo",
-    mapUrl: "",
+    address: "Via Ca' dei Lunghi 183, 47893 Cailungo",
+    hours: "Lunedì–venerdì: 9:30–12:30 e 14:30–18:30\nSabato e domenica: chiuso",
   },
 ] as const;
 

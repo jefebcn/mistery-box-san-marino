@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { stores } from "@/content/site";
+import { site, stores } from "@/content/site";
 import { ContentShell, PageHeader } from "@/components/ContentPage";
 import { MapEmbed } from "@/components/MapEmbed";
 
@@ -9,8 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dove-siamo" },
 };
 
-const PENDING = "in arrivo";
-const isSet = (v: string) => v.trim() !== "" && !v.toLowerCase().includes(PENDING);
 const colors = ["bg-giallo", "bg-rosa"];
 
 export default function DoveSiamoPage() {
@@ -25,21 +23,27 @@ export default function DoveSiamoPage() {
 
       <div className="mt-10 grid gap-8">
         {stores.map((s, i) => (
-          <article key={s.id} aria-labelledby={`store-${s.id}`} className={`card-pop p-5 md:p-7 ${colors[i % colors.length]}`}>
+          <article key={s.id} aria-labelledby={`store-${s.id}`} className={`card-pop min-w-0 p-5 md:p-7 ${colors[i % colors.length]}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id={`store-${s.id}`} className="font-display text-4xl uppercase">{s.name}</h2>
               <span className="pill-tag">{s.kind}</span>
             </div>
 
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
               <dl className="space-y-4">
                 <div>
                   <dt className="text-sm font-bold uppercase tracking-widest">Indirizzo</dt>
-                  <dd className="mt-1 text-lg font-medium">{isSet(s.address) ? s.address : "Indirizzo in arrivo"}</dd>
+                  <dd className="mt-1 text-lg font-medium">{s.address}</dd>
                 </div>
                 <div>
                   <dt className="text-sm font-bold uppercase tracking-widest">Orari</dt>
-                  <dd className="mt-1 whitespace-pre-line text-lg font-medium">{isSet(s.hours) ? s.hours : "Orari in arrivo"}</dd>
+                  <dd className="mt-1 whitespace-pre-line text-lg font-medium">
+                    {s.hours || (
+                      <a href={site.whatsapp.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                        Chiedi gli orari su WhatsApp
+                      </a>
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-sm font-bold uppercase tracking-widest">Sito</dt>
@@ -54,13 +58,7 @@ export default function DoveSiamoPage() {
                   <dd className="mt-1">Comprare le box al banco durante il drop e ritirare gratis il tuo ordine online.</dd>
                 </div>
               </dl>
-              {isSet(s.address) ? (
-                <MapEmbed query={`${s.name}, ${s.address}`} label={s.name} />
-              ) : (
-                <div className="flex aspect-[4/3] items-center justify-center rounded-2xl border-4 border-dashed border-ink bg-white p-4 text-center font-bold">
-                  Mappa in arrivo
-                </div>
-              )}
+              <MapEmbed query={`${s.address}, San Marino`} label={s.name} />
             </div>
           </article>
         ))}
@@ -71,7 +69,7 @@ export default function DoveSiamoPage() {
         <ol className="mt-4 space-y-3">
           {[
             "Al checkout scegli \"Ritiro da Pepitos\" o \"Ritiro da Mik Store\". Costa zero.",
-            "Ti scriviamo quando la tua box è pronta.",
+            "Ti scriviamo quando il tuo ordine è pronto.",
             "Passi in negozio con il codice dell'ordine (inizia con MB) e un documento.",
           ].map((t, i) => (
             <li key={i} className="flex gap-3">
