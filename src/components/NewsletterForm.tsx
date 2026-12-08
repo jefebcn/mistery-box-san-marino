@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useId } from "react";
-import { subscribe, type SubscribeState } from "@/app/actions";
+import { subscribe, type SubscribeState } from "@/app/(sito)/actions";
 
 export function NewsletterForm({ source = "home", tone = "light" }: { source?: string; tone?: "light" | "dark" }) {
   const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribe, null);

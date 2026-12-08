@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useState } from "react";
-import { placeOrder, type CheckoutState } from "@/app/checkout/actions";
+import { placeOrder, type CheckoutState } from "@/app/(sito)/checkout/actions";
 import { countries, shipping, stores } from "@/content/site";
 import { computeTotals, type Fulfillment } from "@/lib/pricing";
 import { formatPrice, formatPriceShort } from "@/lib/format";

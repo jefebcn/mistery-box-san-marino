@@ -38,6 +38,25 @@ Per vedere la home negli altri stati, in anteprima: `/?stato=aperto` e `/?stato=
 
 Senza le variabili Supabase il sito mostra dati di esempio.
 
+## Admin
+
+- `/admin/login`: password (`ADMIN_PASSWORD`, almeno 10 caratteri). La sessione dura 12 ore
+  ed è un cookie firmato con `SESSION_SECRET` (almeno 32 caratteri). Cambiando la password,
+  tutti i telefoni vengono disconnessi.
+- **Banco**: vendita in negozio. Scala gli stessi pezzi dell'online, con lo sconto quantità.
+- **Ordini**: filtri per stato, ricerca, cambio stato. Annullando un ordine i pezzi tornano disponibili.
+- **Drop**: data e ora (di San Marino), stato, prezzi, pezzi e contenuto delle tre box.
+  I pezzi totali non possono scendere sotto quelli già venduti.
+- **Iscritti**: elenco, cancellazione su richiesta, export CSV (separatore `;`, apribile in Excel).
+
+Il database accetta le operazioni admin solo con `ADMIN_API_TOKEN`: nella tabella
+`admin_tokens` c'è solo il suo hash SHA-256, il token vero sta solo su Vercel.
+
+## Database
+
+Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
+`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`.
+
 ## Sviluppo
 
 ```bash

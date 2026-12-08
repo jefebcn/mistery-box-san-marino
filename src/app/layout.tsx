@@ -2,9 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Titan_One } from "next/font/google";
 import { site } from "@/content/site";
 import { CartProvider } from "@/components/cart/CartProvider";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { CookieBanner } from "@/components/layout/CookieBanner";
 import "./globals.css";
 
 const titan = Titan_One({ weight: "400", subsets: ["latin"], variable: "--font-titan", display: "swap" });
@@ -48,14 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Vai al contenuto
         </a>
-        <CartProvider>
-          <Header />
-          <main id="contenuto" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <CookieBanner />
-        </CartProvider>
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );
