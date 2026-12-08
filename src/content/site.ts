@@ -1,0 +1,120 @@
+/**
+ * Impostazioni generali del sito.
+ * Qui stanno i dati che cambiano raramente (social, negozi, spedizioni, sconti).
+ * Drop, prezzi delle box e pezzi rimasti invece si gestiscono dall'admin.
+ */
+
+export const site = {
+  name: "Mistery Box San Marino",
+  shortName: "Mistery Box",
+  tagline: "Sorprese dal Titano",
+  description:
+    "Box a sorpresa con occhiali e streetwear da San Marino. Escono a drop, a numero limitato: quando finiscono, finiscono.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mistery-box-san-marino.vercel.app",
+  locale: "it_IT",
+  timeZone: "Europe/Rome",
+  // TODO: account social da confermare
+  social: {
+    instagram: { handle: "@misteryboxsanmarino", url: "https://www.instagram.com/misteryboxsanmarino" },
+    tiktok: { handle: "@misteryboxsanmarino", url: "https://www.tiktok.com/@misteryboxsanmarino" },
+  },
+  // TODO: email da confermare
+  email: "info@misteryboxsanmarino.com",
+} as const;
+
+/** Negozi: compaiono solo in "Dove siamo", nel ritiro al checkout e nel footer. */
+export const stores = [
+  {
+    id: "pepitos",
+    name: "Pepitos",
+    kind: "Occhiali",
+    website: "https://pepitoseyewear.com",
+    // TODO: indirizzo, orari e mappa in arrivo
+    address: "Indirizzo in arrivo",
+    hours: "Orari in arrivo",
+    mapUrl: "",
+  },
+  {
+    id: "mik",
+    name: "Mik Store",
+    kind: "Streetwear e occhiali",
+    website: "https://mikstore.it",
+    address: "Indirizzo in arrivo",
+    hours: "Orari in arrivo",
+    mapUrl: "",
+  },
+] as const;
+
+export type StoreId = (typeof stores)[number]["id"];
+
+/** Spedizioni: importi in centesimi di euro. */
+export const shipping = {
+  zones: {
+    IT: { label: "Italia e San Marino", priceCents: 500 },
+    EU: { label: "Unione Europea", priceCents: 900 },
+  },
+  freeOverCents: 14000,
+  days: "2-7 giorni lavorativi",
+  pickupLabel: "Ritiro in negozio (gratis)",
+} as const;
+
+/** Paesi in cui spediamo. IT/SM = zona Italia, il resto = zona UE. */
+export const countries: { code: string; name: string; zone: "IT" | "EU" }[] = [
+  { code: "IT", name: "Italia", zone: "IT" },
+  { code: "SM", name: "San Marino", zone: "IT" },
+  { code: "AT", name: "Austria", zone: "EU" },
+  { code: "BE", name: "Belgio", zone: "EU" },
+  { code: "BG", name: "Bulgaria", zone: "EU" },
+  { code: "CY", name: "Cipro", zone: "EU" },
+  { code: "HR", name: "Croazia", zone: "EU" },
+  { code: "DK", name: "Danimarca", zone: "EU" },
+  { code: "EE", name: "Estonia", zone: "EU" },
+  { code: "FI", name: "Finlandia", zone: "EU" },
+  { code: "FR", name: "Francia", zone: "EU" },
+  { code: "DE", name: "Germania", zone: "EU" },
+  { code: "GR", name: "Grecia", zone: "EU" },
+  { code: "IE", name: "Irlanda", zone: "EU" },
+  { code: "LV", name: "Lettonia", zone: "EU" },
+  { code: "LT", name: "Lituania", zone: "EU" },
+  { code: "LU", name: "Lussemburgo", zone: "EU" },
+  { code: "MT", name: "Malta", zone: "EU" },
+  { code: "NL", name: "Paesi Bassi", zone: "EU" },
+  { code: "PL", name: "Polonia", zone: "EU" },
+  { code: "PT", name: "Portogallo", zone: "EU" },
+  { code: "CZ", name: "Repubblica Ceca", zone: "EU" },
+  { code: "RO", name: "Romania", zone: "EU" },
+  { code: "SK", name: "Slovacchia", zone: "EU" },
+  { code: "SI", name: "Slovenia", zone: "EU" },
+  { code: "ES", name: "Spagna", zone: "EU" },
+  { code: "SE", name: "Svezia", zone: "EU" },
+  { code: "HU", name: "Ungheria", zone: "EU" },
+  { code: "VA", name: "Città del Vaticano", zone: "IT" },
+];
+
+/** Sconto quantità sul totale box: dalla quantità indicata in su. */
+export const quantityDiscounts = [
+  { minQty: 3, percent: 15 },
+  { minQty: 2, percent: 10 },
+] as const;
+
+/** Taglie e vestibilità per i capi d'abbigliamento. */
+export const sizes = ["S", "M", "L", "XL"] as const;
+export const fits = [
+  { id: "uomo", label: "Uomo" },
+  { id: "donna", label: "Donna" },
+] as const;
+
+export const nav = [
+  { href: "/drop", label: "La box" },
+  { href: "/cosa-cera-dentro", label: "Cosa c'era dentro" },
+  { href: "/dove-siamo", label: "Dove siamo" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contatti", label: "Contatti" },
+] as const;
+
+export const legalNav = [
+  { href: "/spedizioni-e-resi", label: "Spedizioni e resi" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/termini", label: "Termini e condizioni" },
+  { href: "/cookie", label: "Cookie" },
+] as const;

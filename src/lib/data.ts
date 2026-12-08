@@ -1,0 +1,56 @@
+import "server-only";
+import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
+import { db, isDbConfigured } from "./supabase";
+import { demoCatalog, demoDrop } from "./demo";
+import type { CatalogProduct, Drop, DropStatus } from "./types";
+
+/**
+ * Drop attuale (il più recente). Non è in cache: i pezzi rimasti
+ * devono essere sempre aggiornati. Va letto dentro un <Suspense>.
+ */
+export const getCurrentDrop = cache(async (): Promise<Drop | null> => {
+  if (!isDbConfigured()) return demoDrop;
+  const { data, error } = await db().rpc("get_current_drop");
+  if (error) {
+    console.error("get_current_drop", error);
+    return null;
+  }
+  return (data as Drop | null) ?? null;
+});
+
+/** Catalogo dei prodotti che si possono trovare nelle box. */
+export async function getCatalog(): Promise<CatalogProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+  if (!isDbConfigured()) return demoCatalog;
+  const { data, error } = await db().rpc("list_catalog");
+  if (error) {
+    console.error("list_catalog", error);
+    return demoCatalog;
+  }
+  const list = (data as CatalogProduct[] | null) ?? [];
+  return list.length ? list : demoCatalog;
+}
+
+/**
+ * Stato effettivo del drop:
+ * - "in arrivo" diventa "aperto" da solo quando arriva l'ora;
+ * - se i pezzi sono finiti è "sold out" anche se l'admin non l'ha ancora cambiato.
+ */
+export function effectiveStatus(drop: Drop, now: number = Date.now()): DropStatus {
+  if (drop.status === "sold_out") return "sold_out";
+  const left = totalLeft(drop);
+  const opened = drop.status === "aperto" || now >= new Date(drop.opensAt).getTime();
+  if (!opened) return "in_arrivo";
+  return left > 0 ? "aperto" : "sold_out";
+}
+
+export function totalLeft(drop: Drop): number {
+  return drop.tiers.reduce((sum, t) => sum + Math.max(0, t.stockLeft), 0);
+}
+
+export function totalStock(drop: Drop): number {
+  return drop.tiers.reduce((sum, t) => sum + Math.max(0, t.stockTotal), 0);
+}
