@@ -49,12 +49,12 @@ export function Countdown({ target }: { target: string }) {
       <p className="sr-only" aria-live="polite">
         {t ? `Mancano ${t.giorni} giorni, ${t.ore} ore e ${t.min} minuti al drop` : "Calcolo del tempo mancante"}
       </p>
-      <div className="flex items-start justify-center gap-1 font-display text-giallo sm:gap-3" aria-hidden="true">
+      <div className="flex items-start justify-center gap-1 font-display text-giallo sm:gap-3 lg:gap-6" aria-hidden="true">
         {parts.map(([label, value], i) => (
-          <div key={label} className="flex items-start gap-1 sm:gap-3">
-            {i > 0 && <span className="text-[clamp(1.6rem,7.5vw,5rem)] leading-none">:</span>}
+          <div key={label} className="flex items-start gap-1 sm:gap-3 lg:gap-6">
+            {i > 0 && <span className="text-[clamp(1.6rem,7.5vw,5rem)] leading-none lg:text-[min(5rem,9vh)]">:</span>}
             <div className="flex flex-col items-center">
-              <span className="text-[clamp(2rem,10vw,6rem)] leading-none tabular-nums">{value}</span>
+              <span className="text-[clamp(2rem,10vw,6rem)] leading-none tabular-nums lg:text-[min(6.5rem,11vh)]">{value}</span>
               <span className="mt-1 font-sans text-[0.65rem] font-bold uppercase tracking-widest sm:text-xs text-crema">{label}</span>
             </div>
           </div>

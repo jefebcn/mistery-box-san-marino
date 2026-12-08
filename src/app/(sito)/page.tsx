@@ -16,7 +16,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <>
       <Ticker />
 
-      <div className="mx-auto max-w-3xl px-4 pt-6 md:pt-10">
+      <div className="mx-auto max-w-3xl px-4 pt-6 md:pt-10 lg:max-w-6xl lg:pt-8">
         <Suspense fallback={<DropHeroSkeleton />}>
           <DropHero searchParams={searchParams} />
         </Suspense>

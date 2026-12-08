@@ -25,15 +25,15 @@
   --radius-card: 1.5rem;
 
   --animate-marquee: marquee 22s linear infinite;
-  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+  --animate-wiggle: wiggle 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
   @keyframes wiggle {
-    0%, 100% { transform: rotate(var(--r, -6deg)); }
-    50% { transform: rotate(calc(var(--r, -6deg) + 4deg)); }
+    0%, 100% { transform: translateY(0) rotate(var(--r, -6deg)); }
+    50% { transform: translateY(-6px) rotate(calc(var(--r, -6deg) + 2.5deg)); }
   }
 }
 
@@ -228,4 +228,68 @@
     background: var(--color-giallo);
     font-weight: 800;
   }
+}
+
+/*
+ * Mascotte del drop: due movimenti con durate diverse (su e giù, dondolio)
+ * che non si ripetono mai uguali, più l'ombra che respira sotto.
+ * Con "riduci movimento" attivo resta ferma.
+ */
+@layer components {
+  .mascot-tilt {
+    transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg))
+      translate3d(var(--px, 0px), var(--py, 0px), 0);
+    will-change: transform;
+  }
+  .mascot-bob {
+    animation: mascot-bob 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    will-change: transform;
+  }
+  .mascot-sway {
+    animation: mascot-sway 6.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    transform-origin: 50% 85%;
+    will-change: transform;
+  }
+  .mascot-hop {
+    animation: mascot-hop 9s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+  .mascot-shadow {
+    animation: mascot-shadow 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .mascot-burst {
+    animation: mascot-spin 48s linear infinite;
+  }
+  .mascot-spark {
+    animation: mascot-spark 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+@keyframes mascot-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+/* ogni tanto un piccolo salto di gioia, come se dentro ci fosse qualcosa che si muove */
+@keyframes mascot-hop {
+  0%, 82%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  85% { transform: translate3d(0, 0, 0) scale(1.04, 0.95); }
+  89% { transform: translate3d(0, -22px, 0) scale(0.97, 1.04); }
+  93% { transform: translate3d(0, 0, 0) scale(1.03, 0.97); }
+  96% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+@keyframes mascot-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.45; }
+  50% { transform: scaleX(0.82); opacity: 0.25; }
+}
+@keyframes mascot-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes mascot-spark {
+  0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
 }
