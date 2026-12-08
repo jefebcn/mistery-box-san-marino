@@ -45,10 +45,10 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
       )}
 
       {status === "in_arrivo" && (
-        <PosterCard color="ink" tag={tag} labelledBy="drop-title">
+        <PosterCard color="ink" tag={tag} labelledBy="drop-title" fill className={phoneFill}>
           {/* sul telefono titolo e mascotte affiancati, così tutto sta in una schermata;
               dal computer testo a sinistra, mascotte grande a destra, countdown sotto */}
-          <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 lg:gap-x-6">
+          <div className="grid flex-1 grid-cols-[1fr_auto] grid-rows-[auto_auto_1fr_auto_auto_auto] items-center gap-x-3 lg:grid-rows-none lg:gap-x-6">
             <p className="col-start-1 row-start-1 mt-4 self-end font-bold uppercase tracking-widest text-giallo lg:mt-6">
               Drop {dropWeekday(drop.opensAt)}
             </p>
@@ -62,10 +62,10 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
               name="saluta"
               rotate={-6}
               priority
-              sizes="(min-width: 1024px) 300px, (min-width: 768px) 176px, 112px"
-              className="col-start-2 row-span-2 row-start-1 mt-4 h-auto w-24 min-[380px]:w-28 md:w-44 lg:row-span-5 lg:mr-6 lg:mt-6 lg:w-[min(18rem,30vh)]"
+              sizes="(min-width: 1024px) 300px, (min-width: 768px) 176px, 144px"
+              className="col-start-2 row-span-2 row-start-1 mt-4 h-auto w-24 min-[380px]:w-[clamp(7rem,calc(100svh-36rem),9rem)] md:w-44 lg:row-span-5 lg:mr-6 lg:mt-6 lg:w-[min(18rem,30vh)]"
             />
-            <div className="relative z-10 col-span-2 row-start-3 mt-4 rounded-2xl border-4 border-crema/90 bg-ink px-2 py-3 md:px-6 lg:row-start-6">
+            <div className="relative z-10 col-span-2 row-start-3 mt-4 self-center rounded-2xl border-4 border-crema/90 bg-ink px-2 py-3 md:px-6 lg:row-start-6">
               <Countdown target={drop.opensAt} />
             </div>
             <p className="col-span-2 row-start-4 mt-4 font-bold md:text-lg lg:col-[1/2] lg:row-start-3 lg:mt-3 lg:text-xl">
@@ -74,8 +74,8 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
             <p className="col-span-2 row-start-5 mt-1 text-sm text-crema/85 md:text-base lg:col-[1/2] lg:row-start-4">
               {total} box in tutto, da {formatPriceShort(minPrice)}. Online e in negozio a San Marino.
             </p>
-            <div className="col-span-2 row-start-6 mt-4 flex items-center gap-4 lg:col-[1/2] lg:row-start-5 lg:self-start">
-              <a href="#avvisami" className="btn-pop flex-1 sm:flex-none">Avvisami</a>
+            <div className="col-span-2 row-start-6 mt-4 flex items-center gap-3 min-[380px]:gap-4 lg:col-[1/2] lg:row-start-5 lg:self-start">
+              <a href="#avvisami" className="btn-pop min-w-0 flex-1 !px-4 min-[380px]:!px-8 sm:flex-none">Avvisami</a>
               <Link href="/drop" className="shrink-0 font-bold text-crema underline underline-offset-4">
                 Guarda le box
               </Link>
@@ -173,6 +173,13 @@ export function DropHeroSkeleton() {
     </div>
   );
 }
+
+/**
+ * Sul telefono il riquadro del drop arriva fino in fondo allo schermo:
+ * altezza visibile meno intestazione, striscia gialla e margini.
+ * Se il contenuto è più alto, il riquadro cresce lo stesso.
+ */
+const phoneFill = "min-h-[calc(100svh-9.5rem)] lg:min-h-0";
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
