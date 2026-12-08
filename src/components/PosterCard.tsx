@@ -36,12 +36,15 @@ export function PosterCard({
   return (
     <Tag aria-labelledby={labelledBy} className={`card-pop relative ${bg[color]} px-4 pb-4 pt-3 md:px-8 md:pb-6 md:pt-5 ${className}`}>
       <div className="flex items-center justify-between gap-3">
-        <Image src={logo} alt="" className="h-6 w-auto md:h-7" sizes="160px" />
+        {/* sul fondo scuro il logo sta in un'etichetta chiara, così "San Marino" si legge */}
+        <span className={dark ? "rounded-lg bg-crema px-2 py-1" : undefined}>
+          <Image src={logo} alt="" className="h-6 w-auto md:h-7" sizes="160px" />
+        </span>
         {tag && <span className="pill-tag">{tag}</span>}
       </div>
       <div className={`mt-3 h-[3px] rounded ${dark ? "bg-crema/70" : "bg-ink"}`} />
       <div className="relative">{children}</div>
-      <StarsLine tone={dark ? "light" : "dark"} className="mt-6" />
+      <StarsLine tone={dark ? "light" : "dark"} className="mt-4 md:mt-6" />
     </Tag>
   );
 }

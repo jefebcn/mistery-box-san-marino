@@ -66,8 +66,8 @@ export function CookieBanner() {
     >
       <h2 id="cookie-title" className="font-display text-xl uppercase">Cookie, ma senza sorprese</h2>
       <p className="mt-2 text-sm leading-relaxed">
-        Usiamo solo quello che serve a far funzionare il sito (come il carrello). Statistiche e
-        marketing partono solo se dici di sì. Dettagli nella{" "}
+        Usiamo solo quello che serve a far funzionare il sito (come il carrello) e contiamo le visite in
+        forma anonima, senza cookie. Il resto parte solo se dici di sì. Dettagli nella{" "}
         <Link href="/cookie" className="font-bold underline">cookie policy</Link>.
       </p>
 
@@ -80,7 +80,7 @@ export function CookieBanner() {
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" checked={stats} onChange={(e) => setStats(e.target.checked)} className="mt-1 h-5 w-5 accent-ink" />
-            <span><strong>Statistiche</strong>: per capire quali pagine funzionano (anonime).</span>
+            <span><strong>Statistiche con cookie</strong>: oggi non ne usiamo. Se un giorno arrivano, partono solo con il tuo sì.</span>
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-1 h-5 w-5 accent-ink" />
