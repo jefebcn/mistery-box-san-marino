@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { effectiveStatus, getCurrentDrop, totalLeft, totalStock } from "@/lib/data";
+import { getCurrentDrop, resolveStatus, totalLeft, totalStock } from "@/lib/data";
 import { dropNumber, dropWeekday, formatDropDay, formatDropTime, formatPriceShort } from "@/lib/format";
-import type { DropStatus } from "@/lib/types";
 import { PosterCard } from "@/components/PosterCard";
 import { Sticker } from "@/components/Sticker";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { Countdown } from "./Countdown";
-
-const PREVIEW: DropStatus[] = ["in_arrivo", "aperto", "sold_out"];
 
 /**
  * Il drop attuale in grande, in uno dei tre stati.
@@ -32,8 +29,7 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
     );
   }
 
-  const forced = typeof params.stato === "string" && PREVIEW.includes(params.stato as DropStatus) ? (params.stato as DropStatus) : null;
-  const status = forced ?? effectiveStatus(drop);
+  const { status, preview: forced } = resolveStatus(drop, params);
   const left = forced === "aperto" ? totalLeft(drop) || totalStock(drop) : totalLeft(drop);
   const total = totalStock(drop);
   const minPrice = Math.min(...drop.tiers.map((t) => t.priceCents));
