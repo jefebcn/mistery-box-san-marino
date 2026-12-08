@@ -4,7 +4,6 @@ import { getCurrentDrop, resolveStatus, totalLeft, totalStock } from "@/lib/data
 import { dropNumber, dropWeekday, formatDropDay, formatDropTime, formatPriceShort } from "@/lib/format";
 import { PosterCard } from "@/components/PosterCard";
 import { Sticker } from "@/components/Sticker";
-import { MascotStage } from "@/components/MascotStage";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { Countdown } from "./Countdown";
 
@@ -58,10 +57,12 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
             >
               Manca poco
             </h1>
-            <MascotStage
+            <Sticker
               name="saluta"
+              rotate={-6}
               priority
-              className="mx-auto mt-4 w-40 md:w-56 lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:mr-6 lg:mt-6 lg:w-[min(18rem,30vh)]"
+              sizes="(min-width: 1024px) 300px, (min-width: 768px) 224px, 160px"
+              className="mx-auto mt-4 h-auto w-40 md:w-56 lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:mr-6 lg:mt-6 lg:w-[min(18rem,30vh)]"
             />
             <div className="relative z-10 -mt-3 rounded-2xl border-4 border-crema/90 bg-ink px-2 py-4 md:px-6 lg:col-span-2 lg:row-start-6 lg:mt-4 lg:py-3">
               <Countdown target={drop.opensAt} />
@@ -84,7 +85,7 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
 
       {status === "aperto" && (
         <PosterCard color="giallo" tag={tag} labelledBy="drop-title">
-          <Sticker name="corre" rotate={8} wiggle priority className="absolute -right-3 -top-2 h-auto w-28 md:-right-6 md:w-48 lg:hidden" />
+          <Sticker name="corre" rotate={8} priority className="absolute -right-3 -top-2 h-auto w-28 md:-right-6 md:w-48 lg:hidden" />
           <div className="lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
             <div>
               <p className="mt-5 font-bold uppercase tracking-widest">È il momento</p>
@@ -122,7 +123,7 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
                 Scopri la box
               </Link>
             </div>
-            <MascotStage name="corre" rotate={6} burst="#FF2D95" priority className="hidden lg:mr-6 lg:block lg:w-[min(20rem,36vh)]" />
+            <Sticker name="corre" rotate={6} priority sizes="320px" className="hidden h-auto lg:mr-6 lg:block lg:w-[min(20rem,36vh)]" />
           </div>
         </PosterCard>
       )}
@@ -132,7 +133,7 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
           <div className="lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
             <div className="lg:order-2 lg:mr-6">
               <div className="relative mx-auto mt-4 flex w-full max-w-sm justify-center lg:mt-6">
-                <MascotStage name="salta" rotate={-5} burst="#14141A" priority className="w-44 md:w-56 lg:w-[min(18rem,32vh)]" />
+                <Sticker name="salta" rotate={-5} priority sizes="(min-width: 1024px) 300px, 224px" className="h-auto w-44 md:w-56 lg:w-[min(18rem,32vh)]" />
                 <span
                   className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 -rotate-12 rounded-xl border-[5px] border-ink bg-arancio/80 px-4 py-1 font-display text-3xl uppercase tracking-wider md:text-4xl"
                   aria-hidden="true"
