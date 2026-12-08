@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkPassword, endSession, isAdminConfigured, requireAdmin, startSession } from "@/lib/admin/session";
+import { adminConfigProblem, checkPassword, endSession, requireAdmin, startSession } from "@/lib/admin/session";
 import { AdminError, adminRpc } from "@/lib/admin/api";
 import type { AdminOrder, OrderStatus } from "@/lib/admin/types";
 import type { Drop } from "@/lib/types";
@@ -22,8 +22,9 @@ function refreshAdmin() {
 // ───────────── Accesso ─────────────
 
 export async function login(_prev: ActionState, form: FormData): Promise<ActionState> {
-  if (!isAdminConfigured()) {
-    return { ok: false, message: "L'admin non è ancora configurato: mancano ADMIN_PASSWORD e SESSION_SECRET su Vercel." };
+  const problem = adminConfigProblem();
+  if (problem) {
+    return { ok: false, message: `L'admin non è ancora configurato: ${problem} Dopo la modifica serve un nuovo deploy.` };
   }
   const password = String(form.get("password") ?? "");
   if (!checkPassword(password)) {

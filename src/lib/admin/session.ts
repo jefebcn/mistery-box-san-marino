@@ -12,6 +12,17 @@ import { connection } from "next/server";
 export const SESSION_COOKIE = "mb_admin";
 export const SESSION_HOURS = 12;
 
+/** Cosa manca nella configurazione dell'admin (senza mai dire i valori), o null se è tutto a posto. */
+export function adminConfigProblem(): string | null {
+  const pw = process.env.ADMIN_PASSWORD;
+  const secret = process.env.SESSION_SECRET;
+  if (!pw) return "manca ADMIN_PASSWORD su Vercel.";
+  if (pw.length < 10) return "ADMIN_PASSWORD su Vercel è troppo corta: servono almeno 10 caratteri.";
+  if (!secret) return "manca SESSION_SECRET su Vercel.";
+  if (secret.length < 32) return "SESSION_SECRET su Vercel è troppo corto: servono almeno 32 caratteri.";
+  return null;
+}
+
 export function isAdminConfigured(): boolean {
   return Boolean(
     process.env.ADMIN_PASSWORD &&
