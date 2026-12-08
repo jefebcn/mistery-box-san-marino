@@ -1,5 +1,7 @@
 "use server";
 
+import { createHmac } from "node:crypto";
+import { headers } from "next/headers";
 import { db, isDbConfigured } from "@/lib/supabase";
 import { shippingZone } from "@/lib/pricing";
 import { getShopProductsByIds } from "@/lib/shop/catalog";
@@ -23,6 +25,8 @@ const ERRORS: Record<string, string> = {
   PRODOTTO_NON_VALIDO: "Uno dei prodotti non è più in vendita. Torna al carrello.",
   PRODOTTO_NON_DISPONIBILE: "Uno dei prodotti (o la sua taglia) è appena finito. Torna al carrello.",
   NEGOZIO_SOLO_BOX: "In negozio si vendono solo le box da qui.",
+  TROPPI_ORDINI: "Troppi ordini in poco tempo da questa connessione. Riprova tra qualche minuto.",
+  TROPPI_ORDINI_APERTI: "Con questa email hai già 2 ordini da pagare: completa quelli prima, o scrivici.",
 };
 
 type RawItem = { kind?: string; tierId?: string; productId?: string; qty?: number; size?: string | null; fit?: string | null };
@@ -91,6 +95,10 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
     }
     if (!shippingZone(country)) return { ok: false, message: ERRORS.PAESE_NON_SERVITO, field: "country" };
   }
+  // trappola per bot: il campo è nascosto, una persona non lo compila
+  if (str(form, "sito_web")) {
+    return { ok: false, message: "Qualcosa è andato storto. Riprova tra un attimo." };
+  }
   if (form.get("terms") !== "on") {
     return { ok: false, message: "Per confermare serve accettare termini e privacy.", field: "terms" };
   }
@@ -111,15 +119,15 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
   const items = await resolveItems(raw);
   if (typeof items === "string") return { ok: false, message: ERRORS[items] };
 
-  // con prodotti dello shop serve il token del server: il prezzo lo abbiamo deciso noi qui sopra
-  const hasProducts = items.some((i) => i.kind === "prodotto");
+  // gli ordini passano solo da qui: il database li accetta solo con il token del server
   const token = process.env.ADMIN_API_TOKEN;
-  if (hasProducts && !token) {
-    console.error("place_order: manca ADMIN_API_TOKEN per gli ordini con prodotti dello shop");
-    return { ok: false, message: "Lo shop non accetta ordini in questo momento. Riprova più tardi o scrivici." };
+  if (!token) {
+    console.error("place_order: manca ADMIN_API_TOKEN");
+    return { ok: false, message: "Gli ordini online non sono attivi in questo momento. Riprova più tardi o scrivici." };
   }
-  const { data, error } = await db().rpc(hasProducts ? "place_order_server" : "place_order", {
-    ...(hasProducts ? { p_token: token } : {}),
+  const { data, error } = await db().rpc("place_order_server", {
+    p_token: token,
+    p_client: await clientFingerprint(token),
     p_order: {
       fulfillment,
       name,
@@ -136,7 +144,10 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
   });
 
   if (error) {
-    const code = Object.keys(ERRORS).find((k) => error.message.includes(k));
+    // il codice più lungo prima: TROPPI_ORDINI_APERTI contiene TROPPI_ORDINI
+    const code = Object.keys(ERRORS)
+      .sort((a, b) => b.length - a.length)
+      .find((k) => error.message.includes(k));
     if (error.message.includes("PEZZI_FINITI")) {
       return { ok: false, message: "Mentre decidevi qualcuno è stato più veloce: alcune box sono finite. Torna al carrello." };
     }
@@ -146,4 +157,15 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
 
   const result = data as { code: string; total: number };
   return { ok: true, code: result.code, totalCents: result.total, fulfillment, email };
+}
+
+/**
+ * Impronta della connessione per il limite di ordini: HMAC dell'IP con il token del server.
+ * Nel database non finisce l'IP, e dall'impronta non si risale all'IP.
+ */
+async function clientFingerprint(secret: string): Promise<string> {
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
+  if (!ip) return "";
+  return createHmac("sha256", secret).update(ip).digest("hex");
 }

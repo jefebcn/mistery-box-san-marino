@@ -39,6 +39,8 @@ export default async function OrdiniPage(props: PageProps<"/admin/ordini">) {
 
   let data: { total: number; orders: AdminOrder[] };
   try {
+    // prima libera i pezzi degli ordini non pagati scaduti
+    await adminRpc("admin_expire_unpaid");
     data = await adminRpc("admin_list_orders", {
       p_filter: { view, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
     });

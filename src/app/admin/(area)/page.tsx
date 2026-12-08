@@ -24,6 +24,8 @@ export default async function AdminHome() {
 
   let data: AdminOverview;
   try {
+    // prima libera i pezzi degli ordini non pagati scaduti
+    await adminRpc("admin_expire_unpaid");
     data = await adminRpc<AdminOverview>("admin_overview");
   } catch (e) {
     return <ErrorBox message={e instanceof AdminError ? e.message : "Errore nel caricamento."} />;

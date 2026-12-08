@@ -99,6 +99,13 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
     <form onSubmit={onSubmit} className="grid gap-8 md:grid-cols-[1fr_22rem] md:items-start" noValidate>
       <input type="hidden" name="items" value={itemsJson} />
       <input type="hidden" name="fulfillment" value={fulfillment} />
+      {/* trappola per bot: invisibile alle persone, i bot spesso la compilano */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>
+          Sito web
+          <input type="text" name="sito_web" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
 
       <div className="space-y-8">
         <Section n={1} title="I tuoi dati">

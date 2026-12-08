@@ -79,7 +79,17 @@ Il database accetta le operazioni admin solo con `ADMIN_API_TOKEN`: nella tabell
 ## Database
 
 Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
-`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`.
+`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`.
+
+### Protezione dai bot (0005)
+
+- Gli ordini si fanno solo dal sito: il database li accetta solo con il token del server.
+- Dalla stessa connessione al massimo 5 ordini in 10 minuti (nel database finisce solo
+  un'impronta dell'IP, non l'IP). Con la stessa email al massimo 2 ordini non pagati aperti.
+- Gli ordini online non pagati si annullano da soli dopo 48 ore e i pezzi tornano disponibili.
+- Nel modulo di checkout c'è un campo nascosto: se arriva compilato, l'ordine si scarta.
+- I numeri si cambiano nella riga `orders` della tabella `settings`
+  (`unpaid_hours`, `max_per_client`, `client_window_minutes`, `max_unpaid_per_email`).
 
 ## Sviluppo
 
