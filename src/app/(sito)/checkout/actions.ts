@@ -111,7 +111,15 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
   const items = await resolveItems(raw);
   if (typeof items === "string") return { ok: false, message: ERRORS[items] };
 
-  const { data, error } = await db().rpc("place_order", {
+  // con prodotti dello shop serve il token del server: il prezzo lo abbiamo deciso noi qui sopra
+  const hasProducts = items.some((i) => i.kind === "prodotto");
+  const token = process.env.ADMIN_API_TOKEN;
+  if (hasProducts && !token) {
+    console.error("place_order: manca ADMIN_API_TOKEN per gli ordini con prodotti dello shop");
+    return { ok: false, message: "Lo shop non accetta ordini in questo momento. Riprova più tardi o scrivici." };
+  }
+  const { data, error } = await db().rpc(hasProducts ? "place_order_server" : "place_order", {
+    ...(hasProducts ? { p_token: token } : {}),
     p_order: {
       fulfillment,
       name,

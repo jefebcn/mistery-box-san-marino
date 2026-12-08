@@ -1,4 +1,4 @@
--- Dati iniziali: regole di spedizione e sconti, primo drop, catalogo di esempio.
+-- Dati iniziali: regole di spedizione e sconti, primo drop.
 -- I valori devono restare allineati a src/content/site.ts (che li mostra sul sito).
 
 insert into public.settings (key, value) values
@@ -29,17 +29,3 @@ from d, (values
   ('plus', 'Plus', 4900, '1 pezzo di livello più alto + un accessorio a sorpresa.', 40, 2),
   ('premium', 'Premium', 8900, '2 pezzi a sorpresa oppure 1 pezzo grosso. La box più piena.', 20, 3)
 ) as t(key, name, price, contents, stock, sort);
-
-insert into public.catalog_products (name, category, note, art, bg, sort)
-select * from (values
-  ('Occhiali da sole', 'occhiali', 'Montature d''autore, lenti a specchio, forme oversize.', 'occhiali-sole', 'giallo', 1),
-  ('Occhiali sportivi', 'occhiali', 'Wraparound, lenti colorate, vibe anni 2000.', 'occhiali-sport', 'rosa', 2),
-  ('Montature da vista', 'occhiali', 'Da far montare con le tue lenti.', 'montatura', 'azzurro', 3),
-  ('Felpe', 'abbigliamento', 'Hoodie e girocollo, anche oversize.', 'felpa', 'arancio', 4),
-  ('T-shirt', 'abbigliamento', 'Grafiche, basic pesanti, boxy fit.', 'tshirt', 'crema', 5),
-  ('Cappellini', 'accessori', 'Baseball cap e trucker.', 'cappellino', 'giallo', 6),
-  ('Berretti', 'accessori', 'Beanie per l''inverno sul Titano.', 'beanie', 'rosa', 7),
-  ('Calze', 'accessori', 'Colorate, in pacchi multipli.', 'calze', 'azzurro', 8),
-  ('Marsupi e borse', 'accessori', 'Da portare a tracolla, ovunque.', 'marsupio', 'arancio', 9)
-) as c(name, category, note, art, bg, sort)
-where not exists (select 1 from public.catalog_products);

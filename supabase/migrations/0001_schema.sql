@@ -86,18 +86,6 @@ create table public.subscribers (
   unsubscribed_at timestamptz
 );
 
-create table public.catalog_products (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  category text not null check (category in ('occhiali', 'abbigliamento', 'accessori')),
-  note text not null default '',
-  image_url text,
-  art text not null default 'occhiali-sole',
-  bg text not null default 'giallo',
-  sort int not null default 0,
-  active boolean not null default true
-);
-
 -- "Cosa c'era dentro": i prodotti usciti nei drop passati
 create table public.reveals (
   id uuid primary key default gen_random_uuid(),
@@ -119,7 +107,6 @@ alter table public.drop_tiers enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.subscribers enable row level security;
-alter table public.catalog_products enable row level security;
 alter table public.reveals enable row level security;
 alter table public.admin_tokens enable row level security;
 
@@ -154,15 +141,6 @@ $$;
 create or replace function public.get_settings()
 returns jsonb language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) from public.settings;
-$$;
-
-create or replace function public.list_catalog()
-returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'id', c.id, 'name', c.name, 'category', c.category, 'note', c.note,
-    'imageUrl', c.image_url, 'art', c.art, 'bg', c.bg
-  ) order by c.sort, c.name), '[]'::jsonb)
-  from public.catalog_products c where c.active;
 $$;
 
 -- Drop passati con i loro reveal (escluso quello ancora in corso)
@@ -376,7 +354,6 @@ revoke execute on all functions in schema public from public, anon, authenticate
 
 grant execute on function public.get_current_drop() to anon, authenticated;
 grant execute on function public.get_settings() to anon, authenticated;
-grant execute on function public.list_catalog() to anon, authenticated;
 grant execute on function public.list_reveals() to anon, authenticated;
 grant execute on function public.subscribe(text, text) to anon, authenticated;
 grant execute on function public.place_order(jsonb) to anon, authenticated;

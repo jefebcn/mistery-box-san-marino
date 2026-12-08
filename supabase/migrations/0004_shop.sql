@@ -2,7 +2,8 @@
 --
 -- Il catalogo dello shop arriva da mikstore.it (WooCommerce), non da questo database.
 -- Qui salviamo solo gli ordini: il server controlla prezzo e disponibilità sul catalogo
--- prima di chiamare place_order, e il database salva la riga così com'è.
+-- e poi chiama place_order_server con il suo token. place_order (senza token) accetta
+-- solo box: così nessuno può inventarsi il prezzo di un prodotto chiamando il database.
 -- Lo sconto quantità vale solo sulle box; la spedizione gratis guarda il totale.
 
 alter table public.order_items
@@ -262,8 +263,33 @@ returns jsonb language sql stable security definer set search_path = public as $
   );
 $$;
 
+-- ───────────────────────── Chi può ordinare cosa ─────────────────────────
+
+-- Senza token: solo box (prezzi e pezzi li decide il database).
+create or replace function public.place_order(p_order jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+begin
+  if jsonb_typeof(p_order->'items') = 'array' and exists (
+    select 1 from jsonb_array_elements(p_order->'items') i where coalesce(i->>'kind', 'box') <> 'box'
+  ) then
+    raise exception 'PRODOTTO_SOLO_DAL_SITO';
+  end if;
+  return public._create_order(p_order, 'online');
+end;
+$$;
+
+-- Con il token del server: anche i prodotti dello shop, già controllati sul catalogo.
+create or replace function public.place_order_server(p_token text, p_order jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+begin
+  perform public._require_admin(p_token);
+  return public._create_order(p_order, 'online');
+end;
+$$;
+
 revoke execute on function public._order_totals(int, int, int, text, text) from public, anon, authenticated;
 revoke execute on function public._create_order(jsonb, text) from public, anon, authenticated;
 revoke execute on function public._order_json(public.orders) from public, anon, authenticated;
 grant execute on function public.admin_overview(text) to anon, authenticated;
 grant execute on function public.place_order(jsonb) to anon, authenticated;
+grant execute on function public.place_order_server(text, jsonb) to anon, authenticated;
