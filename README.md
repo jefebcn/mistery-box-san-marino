@@ -79,7 +79,7 @@ Il database accetta le operazioni admin solo con `ADMIN_API_TOKEN`: nella tabell
 ## Database
 
 Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
-`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`.
+`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`, `0006_visite.sql`.
 
 ### Protezione dai bot (0005)
 
@@ -90,6 +90,16 @@ Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
 - Nel modulo di checkout c'è un campo nascosto: se arriva compilato, l'ordine si scarta.
 - I numeri si cambiano nella riga `orders` della tabella `settings`
   (`unpaid_hours`, `max_per_client`, `client_window_minutes`, `max_unpaid_per_email`).
+
+### Visite (0006)
+
+- Contatore nostro, senza cookie e senza banner: ogni pagina vista manda un segnale a `/api/v`.
+- "Persone" = visitatori diversi di ogni giorno. L'impronta (IP + browser) è cifrata col token
+  del server e cambia ogni giorno: l'IP non finisce nel database.
+- Si salvano pagina, provenienza (Instagram, TikTok, Google, diretto, altro), telefono o
+  computer, paese. Bot e pagine admin non si contano. I dati più vecchi di 12 mesi si cancellano.
+- In admin: riquadro in Home e pagina **Visite** con il grafico degli ultimi 14 giorni.
+- Per sapere da quale post arrivano le persone, nei link usa `?utm_source=instagram` (o `tiktok`).
 
 ## Sviluppo
 

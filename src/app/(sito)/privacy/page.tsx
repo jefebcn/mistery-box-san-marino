@@ -45,6 +45,13 @@ export default function PrivacyPage() {
           abusi. Base giuridica: nostro legittimo interesse alla sicurezza. Questi registri durano poco e non li usiamo per
           profilarti. Sui cookie trovi tutto nella <Link href="/cookie">cookie policy</Link>.
         </p>
+        <h3>Statistiche delle visite</h3>
+        <p>
+          Contiamo le visite con un nostro contatore, senza cookie: pagina vista, provenienza (per esempio Instagram),
+          telefono o computer, paese. Per contare le persone usiamo un&apos;impronta che cambia ogni giorno, senza salvare
+          l&apos;indirizzo IP, quindi non possiamo riconoscerti da un giorno all&apos;altro. Base giuridica: nostro legittimo
+          interesse a capire come viene usato il sito. I dati si cancellano dopo 12 mesi.
+        </p>
 
         <h2>Con chi li condividiamo</h2>
         <ul>

@@ -37,10 +37,18 @@ export default function CookiePage() {
           I caratteri del sito sono ospitati da noi: il tuo browser non contatta Google Fonts.
         </p>
 
-        <h2>Statistiche e marketing</h2>
+        <h2>Statistiche</h2>
         <p>
-          Oggi non usiamo strumenti di statistica né pixel dei social. Se li aggiungeremo, partiranno solo se scegli
-          &quot;Accetta tutto&quot; o li attivi nelle preferenze, e li elencheremo qui.
+          Contiamo le visite con un contatore nostro, senza cookie e senza servizi esterni: per ogni pagina vista
+          salviamo la pagina, da dove arrivi (per esempio Instagram o Google), se usi telefono o computer e il paese.
+          Per contare le persone usiamo un&apos;impronta che cambia ogni giorno: l&apos;indirizzo IP non viene salvato e non
+          possiamo riconoscerti da un giorno all&apos;altro. I dati si cancellano dopo 12 mesi.
+        </p>
+
+        <h2>Marketing</h2>
+        <p>
+          Oggi non usiamo pixel dei social. Se li aggiungeremo, partiranno solo se scegli &quot;Accetta tutto&quot; o li
+          attivi nelle preferenze, e li elencheremo qui.
         </p>
 
         <h2>Mappe</h2>

@@ -46,3 +46,13 @@ export interface Subscriber {
   source: string;
   createdAt: string;
 }
+
+export interface Traffic {
+  periods: { key: "oggi" | "ieri" | "7giorni" | "30giorni"; people: number; views: number }[];
+  daily: { day: string; people: number; views: number }[];
+  sources: { key: string; people: number }[];
+  pages: { path: string; views: number }[];
+  devices: { key: string; people: number }[];
+  countries: { key: string; people: number }[];
+  orders30: number;
+}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/session";
 import { AdminError, adminReady, adminRpc } from "@/lib/admin/api";
-import type { AdminOverview } from "@/lib/admin/types";
+import type { AdminOverview, Traffic } from "@/lib/admin/types";
 import { effectiveStatus, totalLeft, totalStock } from "@/lib/data";
 import { dropNumber, formatDropDay, formatDropTime, formatPrice } from "@/lib/format";
 import { AdminTitle, ErrorBox, NotReady, Stat } from "@/components/admin/ui";
@@ -30,6 +30,9 @@ export default async function AdminHome() {
   } catch (e) {
     return <ErrorBox message={e instanceof AdminError ? e.message : "Errore nel caricamento."} />;
   }
+  // le visite non devono mai bloccare la panoramica
+  const traffic = await adminRpc<Traffic>("admin_traffic").catch(() => null);
+  const visits = (key: string) => traffic?.periods.find((p) => p.key === key)?.people ?? 0;
 
   const { drop, sold, todo } = data;
   const todoTotal = todo.waitingPayment + todo.toShip + todo.toPrepare + todo.readyForPickup;
@@ -91,6 +94,19 @@ export default async function AdminHome() {
         <Stat label="Incassato" value={formatPrice(data.revenueCents)} tone="bg-giallo" />
         <Stat label="Iscritti alla newsletter" value={data.subscribers} tone="bg-azzurro text-white" />
       </div>
+
+      {traffic && (
+        <>
+          <div className="mt-8 flex items-end justify-between gap-3">
+            <h2 className="font-display text-2xl uppercase">Visite</h2>
+            <Link href="/admin/visite" className="font-bold underline underline-offset-4">Dettagli →</Link>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Persone oggi" value={visits("oggi")} tone="bg-giallo" />
+            <Stat label="Ultimi 7 giorni" value={visits("7giorni")} />
+          </div>
+        </>
+      )}
 
       {data.shop && (
         <>

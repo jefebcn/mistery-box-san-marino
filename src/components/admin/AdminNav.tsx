@@ -11,6 +11,7 @@ const items = [
   { href: "/admin/banco", label: "Banco", icon: "M4 7h16l-1 13H5zM8 7a4 4 0 0 1 8 0" },
   { href: "/admin/ordini", label: "Ordini", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" },
   { href: "/admin/drop", label: "Drop", icon: "M3 8l9-5 9 5-9 5zM3 8v8l9 5 9-5V8M12 13v8" },
+  { href: "/admin/visite", label: "Visite", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { href: "/admin/iscritti", label: "Iscritti", icon: "M4 6h16v12H4zM4 7l8 6 8-6" },
 ];
 
@@ -60,7 +61,7 @@ export function AdminNav({ pathname }: { pathname: string }) {
         aria-label="Admin"
         className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-ink bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="grid grid-cols-6">
           {items.map((item) => {
             const active = isActive(pathname, item.href);
             return (
