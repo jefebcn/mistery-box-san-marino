@@ -35,8 +35,32 @@ Per vedere la home negli altri stati, in anteprima: `/?stato=aperto` e `/?stato=
 | `ADMIN_API_TOKEN` | token che il server usa per le operazioni admin sul database |
 | `SESSION_SECRET` | firma il cookie di accesso admin |
 | `NEXT_PUBLIC_SITE_URL` | indirizzo pubblico del sito (per le anteprime social) |
+| `MIKSTORE_URL` | indirizzo del negozio WooCommerce (es. `https://www.mikstore.it`) |
+| `MIKSTORE_KEY` | chiave API WooCommerce di Mik Store, **solo lettura** |
+| `MIKSTORE_SECRET` | segreto della chiave API WooCommerce |
 
 Senza le variabili Supabase il sito mostra dati di esempio.
+
+## Shop
+
+`/shop`, `/shop/<categoria>` (più `/shop/offerte`) e `/shop/prodotto/<slug>`.
+Box e prodotti stanno nello stesso carrello e nello stesso ordine.
+
+- **Catalogo**: con le variabili `MIKSTORE_*` prodotti, prezzi, saldi, foto, taglie e
+  disponibilità arrivano da mikstore.it (API WooCommerce v3) e si aggiornano da soli ogni
+  15 minuti. Senza chiavi si usa il catalogo di esempio in `src/content/shop.ts`.
+- **Categorie**: in `src/content/shop.ts` si decide quali categorie di mikstore.it finiscono
+  in quale categoria dello shop (`woo`) e quali non si mostrano (`excludedWooCategories`).
+- **Prezzi sicuri**: alla conferma il server rilegge prezzo, disponibilità e taglia dal
+  catalogo; quello che arriva dal browser non conta.
+- **Sconto quantità**: vale solo sulle box. La spedizione gratis conta tutto l'ordine.
+- **Ordini**: codice `MB001-XXXXX` se c'è almeno una box, `MS-XXXXXX` se è solo shop.
+  Nell'admin le righe shop sono segnate `[shop]`. Per ora l'ordine non scala il magazzino
+  di mikstore.it: va preparato e scaricato a mano.
+- Il banco in negozio vende solo box.
+
+Per creare la chiave: WordPress di mikstore.it → WooCommerce → Impostazioni → Avanzate →
+REST API → Aggiungi chiave, permessi **Lettura**.
 
 ## Admin
 
@@ -55,7 +79,7 @@ Il database accetta le operazioni admin solo con `ADMIN_API_TOKEN`: nella tabell
 ## Database
 
 Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
-`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`.
+`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`.
 
 ## Sviluppo
 

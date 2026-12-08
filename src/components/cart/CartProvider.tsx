@@ -3,24 +3,51 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { TierKey } from "@/lib/types";
 
-export interface CartItem {
-  /** chiave univoca riga: tier + taglia + vestibilità */
+interface BaseItem {
+  /** chiave univoca della riga (box: livello + taglia + vestibilità; prodotto: id + taglia) */
   lineId: string;
-  dropId: string;
-  tierId: string;
-  tierKey: TierKey;
   name: string;
   priceCents: number;
   size: string | null;
-  fit: string | null;
   qty: number;
+}
+
+/** Una box del drop. Le righe salvate prima dello shop non hanno `kind`: sono box. */
+export interface BoxItem extends BaseItem {
+  kind?: "box";
+  dropId: string;
+  tierId: string;
+  tierKey: TierKey;
+  fit: string | null;
+}
+
+/** Un prodotto dello shop. */
+export interface ProductItem extends BaseItem {
+  kind: "prodotto";
+  productId: string;
+  slug: string;
+  brand: string;
+  image: string | null;
+}
+
+export type CartItem = BoxItem | ProductItem;
+
+type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+export type NewCartItem = DistOmit<CartItem, "lineId" | "qty">;
+
+export const isProduct = (i: CartItem): i is ProductItem => i.kind === "prodotto";
+export const MAX_QTY = 10;
+
+function lineIdOf(item: NewCartItem): string {
+  if (item.kind === "prodotto") return ["p", item.productId, item.size ?? "-"].join("|");
+  return [item.tierId, item.size ?? "-", item.fit ?? "-"].join("|");
 }
 
 interface CartContextValue {
   items: CartItem[];
   count: number;
   ready: boolean;
-  add: (item: Omit<CartItem, "lineId" | "qty">, qty?: number) => void;
+  add: (item: NewCartItem, qty?: number) => void;
   setQty: (lineId: string, qty: number) => void;
   remove: (lineId: string) => void;
   clear: () => void;
@@ -50,19 +77,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, ready]);
 
   const add = useCallback<CartContextValue["add"]>((item, qty = 1) => {
-    const lineId = [item.tierId, item.size ?? "-", item.fit ?? "-"].join("|");
+    const lineId = lineIdOf(item);
     setItems((prev) => {
       const existing = prev.find((i) => i.lineId === lineId);
       if (existing) {
-        return prev.map((i) => (i.lineId === lineId ? { ...i, qty: Math.min(10, i.qty + qty) } : i));
+        return prev.map((i) => (i.lineId === lineId ? { ...i, qty: Math.min(MAX_QTY, i.qty + qty) } : i));
       }
-      return [...prev, { ...item, lineId, qty }];
+      return [...prev, { ...item, lineId, qty: Math.min(MAX_QTY, qty) } as CartItem];
     });
   }, []);
 
   const setQty = useCallback((lineId: string, qty: number) => {
     setItems((prev) =>
-      qty <= 0 ? prev.filter((i) => i.lineId !== lineId) : prev.map((i) => (i.lineId === lineId ? { ...i, qty: Math.min(10, qty) } : i)),
+      qty <= 0 ? prev.filter((i) => i.lineId !== lineId) : prev.map((i) => (i.lineId === lineId ? { ...i, qty: Math.min(MAX_QTY, qty) } : i)),
     );
   }, []);
 

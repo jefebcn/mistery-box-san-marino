@@ -106,6 +106,7 @@ export const fits = [
 
 export const nav = [
   { href: "/drop", label: "La box" },
+  { href: "/shop", label: "Shop" },
   { href: "/cosa-cera-dentro", label: "Cosa c'era dentro" },
   { href: "/dove-siamo", label: "Dove siamo" },
   { href: "/faq", label: "FAQ" },

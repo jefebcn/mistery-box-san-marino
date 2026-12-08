@@ -38,12 +38,12 @@ export function Header() {
           <Image src={logo} alt="" priority className="h-8 w-auto md:h-10" sizes="220px" />
         </Link>
 
-        <nav aria-label="Principale" className="hidden items-center gap-6 font-bold lg:flex">
+        <nav aria-label="Principale" className="hidden items-center gap-5 font-bold lg:flex xl:gap-6">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`underline-offset-4 hover:underline ${pathname === item.href ? "underline decoration-4" : ""}`}
+              className={`underline-offset-4 hover:underline ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "underline decoration-4" : ""}`}
             >
               {item.label}
             </Link>
@@ -54,7 +54,7 @@ export function Header() {
           <Link
             href="/carrello"
             className="relative flex h-12 w-12 items-center justify-center rounded-full border-4 border-ink bg-giallo shadow-pop-sm"
-            aria-label={ready && count > 0 ? `Carrello, ${count} box` : "Carrello vuoto"}
+            aria-label={ready && count > 0 ? `Carrello, ${count} ${count === 1 ? "pezzo" : "pezzi"}` : "Carrello vuoto"}
           >
             <CartIcon />
             {ready && count > 0 && (

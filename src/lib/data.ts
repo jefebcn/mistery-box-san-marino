@@ -2,8 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, isDbConfigured } from "./supabase";
-import { demoCatalog, demoDrop } from "./demo";
-import type { CatalogProduct, Drop, DropStatus, RevealDrop } from "./types";
+import { demoDrop } from "./demo";
+import type { Drop, DropStatus, RevealDrop } from "./types";
 
 /**
  * Drop attuale (il più recente). Non è in cache: i pezzi rimasti
@@ -18,21 +18,6 @@ export const getCurrentDrop = cache(async (): Promise<Drop | null> => {
   }
   return (data as Drop | null) ?? null;
 });
-
-/** Catalogo dei prodotti che si possono trovare nelle box. */
-export async function getCatalog(): Promise<CatalogProduct[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("catalog");
-  if (!isDbConfigured()) return demoCatalog;
-  const { data, error } = await db().rpc("list_catalog");
-  if (error) {
-    console.error("list_catalog", error);
-    return demoCatalog;
-  }
-  const list = (data as CatalogProduct[] | null) ?? [];
-  return list.length ? list : demoCatalog;
-}
 
 /** Drop passati con quello che c'era dentro. */
 export async function getReveals(): Promise<RevealDrop[]> {

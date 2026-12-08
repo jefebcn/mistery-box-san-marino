@@ -90,6 +90,16 @@ export default async function AdminHome() {
         <Stat label="Iscritti alla newsletter" value={data.subscribers} tone="bg-azzurro text-white" />
       </div>
 
+      {data.shop && (
+        <>
+          <h2 className="mt-8 font-display text-2xl uppercase">Shop</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Prodotti venduti" value={data.shop.items} />
+            <Stat label="Incassato shop" value={formatPrice(data.shop.revenueCents)} tone="bg-giallo" />
+          </div>
+        </>
+      )}
+
       <h2 className="mt-8 font-display text-2xl uppercase">Da fare</h2>
       <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         <TodoLink href="/admin/ordini?vista=in_attesa_pagamento" label="Da pagare" n={todo.waitingPayment} />

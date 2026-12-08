@@ -9,6 +9,10 @@ export type Fulfillment = "spedizione" | "ritiro_pepitos" | "ritiro_mik";
 
 export interface Totals {
   qty: number;
+  /** solo le box: lo sconto quantità vale per loro */
+  boxQty: number;
+  boxSubtotal: number;
+  productSubtotal: number;
   subtotal: number;
   discountPercent: number;
   discount: number;
@@ -29,14 +33,18 @@ export function shippingZone(countryCode: string): "IT" | "EU" | null {
 }
 
 export function computeTotals(
-  lines: { priceCents: number; qty: number }[],
+  lines: { priceCents: number; qty: number; kind?: "box" | "prodotto" }[],
   fulfillment: Fulfillment | null = null,
   country = "",
 ): Totals {
+  const boxes = lines.filter((l) => l.kind !== "prodotto");
   const qty = lines.reduce((n, l) => n + l.qty, 0);
+  const boxQty = boxes.reduce((n, l) => n + l.qty, 0);
+  const boxSubtotal = boxes.reduce((n, l) => n + l.priceCents * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.priceCents * l.qty, 0);
-  const discountPercent = discountPercentFor(qty);
-  const discount = Math.round((subtotal * discountPercent) / 100);
+  // lo sconto quantità vale solo sulle box; la spedizione gratis conta tutto l'ordine
+  const discountPercent = discountPercentFor(boxQty);
+  const discount = Math.round((boxSubtotal * discountPercent) / 100);
   const afterDiscount = subtotal - discount;
   const free = afterDiscount >= shipping.freeOverCents;
 
@@ -51,6 +59,9 @@ export function computeTotals(
 
   return {
     qty,
+    boxQty,
+    boxSubtotal,
+    productSubtotal: subtotal - boxSubtotal,
     subtotal,
     discountPercent,
     discount,

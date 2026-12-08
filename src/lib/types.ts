@@ -26,28 +26,6 @@ export interface Drop {
   tiers: Tier[];
 }
 
-export interface CatalogProduct {
-  id: string;
-  name: string;
-  category: "occhiali" | "abbigliamento" | "accessori";
-  note: string;
-  imageUrl: string | null;
-  /** Illustrazione segnaposto finché non c'è la foto */
-  art: ProductArt;
-  bg: "giallo" | "rosa" | "azzurro" | "crema" | "arancio";
-}
-
-export type ProductArt =
-  | "occhiali-sole"
-  | "occhiali-sport"
-  | "montatura"
-  | "felpa"
-  | "tshirt"
-  | "cappellino"
-  | "beanie"
-  | "calze"
-  | "marsupio";
-
 export interface RevealDrop {
   id: string;
   number: number;

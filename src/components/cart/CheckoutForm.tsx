@@ -8,12 +8,12 @@ import { computeTotals, type Fulfillment } from "@/lib/pricing";
 import { formatPrice, formatPriceShort } from "@/lib/format";
 import type { DropStatus, Tier } from "@/lib/types";
 import { Sticker } from "@/components/Sticker";
-import { useValidatedCart } from "./useValidatedCart";
-
-const fitLabel: Record<string, string> = { uomo: "Uomo", donna: "Donna" };
+import { isProduct } from "./CartProvider";
+import { LineTitle } from "./CartView";
+import { totalsInput, useValidatedCart } from "./useValidatedCart";
 
 export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; status: DropStatus; query?: string }) {
-  const { valid, lines, ready, hasProblems, clear } = useValidatedCart(tiers);
+  const { valid, lines, ready, hasProblems, hasBoxes, checking, clear } = useValidatedCart(tiers);
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, null);
   const [fulfillment, setFulfillment] = useState<Fulfillment>("spedizione");
   const [country, setCountry] = useState("IT");
@@ -47,36 +47,39 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
     );
   }
 
-  if (!ready) return <div className="card-pop min-h-80 bg-carta" aria-busy="true" />;
+  if (!ready || checking) return <div className="card-pop min-h-80 bg-carta" aria-busy="true" />;
 
-  if (lines.length === 0 || hasProblems || status !== "aperto") {
+  const boxBlocked = hasBoxes && status !== "aperto";
+  if (lines.length === 0 || hasProblems || boxBlocked) {
     return (
       <div className="card-pop bg-carta p-6">
         <p className="font-display text-2xl uppercase">
-          {lines.length === 0 ? "Carrello vuoto" : status !== "aperto" ? "Drop non aperto" : "C'è qualcosa da sistemare"}
+          {lines.length === 0 ? "Carrello vuoto" : hasProblems ? "C'è qualcosa da sistemare" : "Drop non aperto"}
         </p>
         <p className="mt-2">
           {lines.length === 0
-            ? "Prima scegli la tua box."
-            : status === "in_arrivo"
-              ? "Potrai completare l'acquisto quando il drop si apre."
-              : status === "sold_out"
-                ? "Il drop è sold out."
-                : "Alcune box nel carrello non sono più disponibili."}
+            ? "Prima scegli cosa prendere."
+            : hasProblems
+              ? "Alcune cose nel carrello non sono più disponibili."
+              : status === "in_arrivo"
+                ? "Le box le potrai prendere quando il drop si apre. Il resto dello shop invece è già tuo: togli le box dal carrello."
+                : "Il drop è sold out: togli le box dal carrello per comprare il resto."}
         </p>
-        <Link href={lines.length === 0 ? `/drop${query}` : `/carrello${query}`} className="btn-pop mt-5">
-          {lines.length === 0 ? "Scegli la box" : "Torna al carrello"}
+        <Link href={lines.length === 0 ? "/shop" : `/carrello${query}`} className="btn-pop mt-5">
+          {lines.length === 0 ? "Vai allo shop" : "Torna al carrello"}
         </Link>
       </div>
     );
   }
 
-  const totals = computeTotals(
-    valid.map((l) => ({ priceCents: l.currentPriceCents, qty: l.qty })),
-    fulfillment,
-    country,
+  const totals = computeTotals(totalsInput(valid), fulfillment, country);
+  const itemsJson = JSON.stringify(
+    valid.map((l) =>
+      isProduct(l)
+        ? { kind: "prodotto", productId: l.productId, qty: l.qty, size: l.size }
+        : { kind: "box", tierId: l.tierId, qty: l.qty, size: l.size, fit: l.fit },
+    ),
   );
-  const itemsJson = JSON.stringify(valid.map((l) => ({ tierId: l.tierId, qty: l.qty, size: l.size, fit: l.fit })));
   const err = state && !state.ok ? state : null;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -169,16 +172,16 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
           {valid.map((l) => (
             <li key={l.lineId} className="flex justify-between gap-3 text-sm">
               <span>
-                <strong>{l.qty} × {l.name}</strong>
-                {l.size && <span className="block">Taglia {l.size} · {l.fit ? fitLabel[l.fit] : ""}</span>}
+                <LineTitle line={l} small />
               </span>
               <span className="font-bold">{formatPrice(l.currentPriceCents * l.qty)}</span>
             </li>
           ))}
         </ul>
         <dl className="mt-3 space-y-1.5">
-          <Row label="Box" value={formatPrice(totals.subtotal)} />
-          {totals.discount > 0 && <Row label={`Sconto -${totals.discountPercent}%`} value={`-${formatPrice(totals.discount)}`} />}
+          {totals.boxQty > 0 && <Row label="Box" value={formatPrice(totals.boxSubtotal)} />}
+          {totals.discount > 0 && <Row label={`Sconto box -${totals.discountPercent}%`} value={`-${formatPrice(totals.discount)}`} />}
+          {totals.productSubtotal > 0 && <Row label="Shop" value={formatPrice(totals.productSubtotal)} />}
           <Row
             label={fulfillment === "spedizione" ? "Spedizione" : "Ritiro in negozio"}
             value={totals.shipping === 0 ? "Gratis" : formatPrice(totals.shipping)}

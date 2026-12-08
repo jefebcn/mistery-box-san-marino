@@ -98,7 +98,7 @@ export default async function OrdiniPage(props: PageProps<"/admin/ordini">) {
               {o.name ? ` · ${o.name}` : ""}
             </p>
             <p className="mt-1">
-              {o.items.map((i) => `${i.qty}× ${i.tierName}${i.size || i.fit ? ` (${[i.size, i.fit].filter(Boolean).join(" ")})` : ""}`).join(", ")}
+              {o.items.map((i) => `${i.qty}× ${i.kind === "prodotto" ? "[shop] " : ""}${i.tierName}${i.size || i.fit ? ` (${[i.size, i.fit].filter(Boolean).join(" ")})` : ""}`).join(", ")}
               {" · "}
               <strong>{formatPrice(o.totalCents)}</strong>
             </p>

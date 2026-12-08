@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getCatalog, getCurrentDrop } from "@/lib/data";
+import { getCurrentDrop } from "@/lib/data";
+import { getShopProducts, pickFeatured } from "@/lib/shop/catalog";
 import { formatPriceShort } from "@/lib/format";
 import { quantityDiscounts, shipping, site } from "@/content/site";
 import { DropHero, DropHeroSkeleton } from "@/components/drop/DropHero";
-import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
+import { CategoryTiles } from "@/components/shop/CategoryTiles";
+import { ProductCard } from "@/components/shop/ProductCard";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { PosterCard } from "@/components/PosterCard";
 import { Sticker } from "@/components/Sticker";
@@ -28,7 +30,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <Tiers />
       </Suspense>
 
-      <Catalog />
+      <ShopTeaser />
 
       <Newsletter />
 
@@ -63,9 +65,9 @@ function SectionTitle({ id, children, className = "" }: { id: string; children: 
 
 function HowItWorks() {
   const steps = [
-    { n: 1, title: "Scegli", text: "Base, Plus o Premium. Se ci sono vestiti, scegli taglia e vestibilità." },
-    { n: 2, title: "Apri", text: "Arriva a casa in 2-7 giorni, o la ritiri gratis in negozio a San Marino." },
-    { n: 3, title: "Scopri", text: "Occhiali, streetwear, accessori. Cosa? Lo sai solo quando la apri." },
+    { n: 1, title: "Scegli", text: "Base, Plus o Premium. Se ci sono vestiti, scegli taglia e vestibilità.", href: "/drop", cta: "Vai alla box" },
+    { n: 2, title: "Apri", text: "Arriva a casa in 2-7 giorni, o la ritiri gratis in negozio a San Marino.", href: "/spedizioni-e-resi", cta: "Spedizioni e ritiro" },
+    { n: 3, title: "Scopri", text: "Occhiali, streetwear, accessori. Cosa? Lo sai solo quando la apri.", href: "/cosa-cera-dentro", cta: "Cosa c'era dentro" },
   ];
   return (
     <section aria-labelledby="come-funziona" className="mt-14 border-y-4 border-ink bg-azzurro py-12 text-white md:mt-20 md:py-16">
@@ -74,19 +76,18 @@ function HowItWorks() {
         <SectionTitle id="come-funziona">Come funziona</SectionTitle>
         <ol className="mt-8 grid gap-5 md:grid-cols-3">
           {steps.map((s, i) => (
-            <li
-              key={s.n}
-              className="card-pop relative bg-carta p-5 text-ink"
-              style={{ transform: `rotate(${[-1.5, 1, -0.8][i]}deg)` }}
-            >
-              <span className="absolute -left-3 -top-4 flex h-12 w-12 items-center justify-center rounded-full border-4 border-ink bg-giallo font-display text-2xl">
-                {s.n}
-              </span>
-              <div className="flex items-center justify-between gap-3 pl-6">
-                <h3 className="font-display text-3xl uppercase">{s.title}</h3>
-                <StepIcon n={s.n} />
-              </div>
-              <p className="mt-1 text-base leading-snug">{s.text}</p>
+            <li key={s.n} style={{ transform: `rotate(${[-1.5, 1, -0.8][i]}deg)` }}>
+              <Link href={s.href} className="card-pop group relative flex h-full flex-col bg-carta p-5 text-ink transition-transform hover:-translate-y-1">
+                <span className="absolute -left-3 -top-4 flex h-12 w-12 items-center justify-center rounded-full border-4 border-ink bg-giallo font-display text-2xl">
+                  {s.n}
+                </span>
+                <div className="flex items-center justify-between gap-3 pl-6">
+                  <h3 className="font-display text-3xl uppercase">{s.title}</h3>
+                  <StepIcon n={s.n} />
+                </div>
+                <span className="mt-1 flex-1 text-base leading-snug">{s.text}</span>
+                <span className="mt-3 font-bold underline decoration-2 underline-offset-4 group-hover:decoration-4">{s.cta} →</span>
+              </Link>
             </li>
           ))}
         </ol>
@@ -108,13 +109,18 @@ async function Tiers() {
       </p>
       <div className="mt-8 grid gap-6 md:grid-cols-3">
         {drop.tiers.map((t, i) => (
-          <article key={t.id} className={`card-pop flex flex-col p-5 ${colors[i % colors.length]}`}>
+          <Link
+            key={t.id}
+            href="/drop"
+            className={`card-pop group flex flex-col p-5 transition-transform hover:-translate-y-1 ${colors[i % colors.length]}`}
+          >
             <div className="flex items-start justify-between gap-2">
               <h3 className="font-display text-4xl uppercase md:text-3xl lg:text-4xl">{t.name}</h3>
-              <p className="shrink-0 whitespace-nowrap rounded-xl border-4 border-ink bg-white px-3 py-1 font-display text-2xl">{formatPriceShort(t.priceCents)}</p>
+              <span className="shrink-0 whitespace-nowrap rounded-xl border-4 border-ink bg-white px-3 py-1 font-display text-2xl">{formatPriceShort(t.priceCents)}</span>
             </div>
-            <p className="mt-3 flex-1 text-base leading-snug">{t.contents}</p>
-          </article>
+            <span className="mt-3 flex-1 text-base leading-snug">{t.contents}</span>
+            <span className="mt-4 font-bold underline decoration-2 underline-offset-4 group-hover:decoration-4">Scegli la {t.name} →</span>
+          </Link>
         ))}
       </div>
       <ul className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
@@ -135,19 +141,35 @@ async function Tiers() {
   );
 }
 
-async function Catalog() {
-  const products = await getCatalog();
+async function ShopTeaser() {
+  const products = await getShopProducts();
+  const featured = pickFeatured(products, 10);
+  if (!featured.length) return null;
   return (
-    <section aria-labelledby="cosa-trovi" className="mx-auto mt-16 max-w-5xl px-4 md:mt-24">
+    <section aria-labelledby="shop-home" className="mx-auto mt-16 max-w-6xl px-4 md:mt-24">
       <div className="relative">
-        <SectionTitle id="cosa-trovi" className="max-w-[12ch]">Cosa puoi trovare</SectionTitle>
+        <SectionTitle id="shop-home" className="max-w-[12ch]">Lo shop</SectionTitle>
         <Sticker name="occhiali" rotate={8} className="absolute -top-6 right-0 h-auto w-24 md:w-36" />
       </div>
       <p className="mt-3 max-w-xl text-lg">
-        Scorri per farti un&apos;idea. Nessuno spoiler però: cosa c&apos;è nella tua lo scopri solo aprendola.
+        Non ti va la sorpresa? Prendi a colpo sicuro: occhiali e streetwear, nello stesso carrello delle box.
       </p>
-      <div className="mt-6">
-        <CatalogBrowser products={products} />
+      <div className="mt-8">
+        <CategoryTiles products={products} />
+      </div>
+      <div className="mt-10 flex items-end justify-between gap-3">
+        <h3 className="font-display text-3xl uppercase">Da tenere d&apos;occhio</h3>
+        <Link href="/shop" className="font-bold underline underline-offset-4">Tutto lo shop →</Link>
+      </div>
+      <ul className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:gap-5" aria-label="Prodotti in evidenza">
+        {featured.map((p) => (
+          <li key={p.id} className="w-[44vw] max-w-56 shrink-0 snap-start">
+            <ProductCard product={p} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4">
+        <Link href="/shop" className="btn-pop">Vai allo shop</Link>
       </div>
     </section>
   );

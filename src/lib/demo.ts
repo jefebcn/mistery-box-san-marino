@@ -1,4 +1,4 @@
-import type { CatalogProduct, Drop } from "./types";
+import type { Drop } from "./types";
 
 /**
  * Dati di esempio, usati finché il database non è collegato
@@ -46,15 +46,3 @@ export const demoDrop: Drop = {
     },
   ],
 };
-
-export const demoCatalog: CatalogProduct[] = [
-  { id: "c1", name: "Occhiali da sole", category: "occhiali", note: "Montature d'autore, lenti a specchio, forme oversize.", imageUrl: null, art: "occhiali-sole", bg: "giallo" },
-  { id: "c2", name: "Occhiali sportivi", category: "occhiali", note: "Wraparound, lenti colorate, vibe anni 2000.", imageUrl: null, art: "occhiali-sport", bg: "rosa" },
-  { id: "c3", name: "Montature da vista", category: "occhiali", note: "Da far montare con le tue lenti.", imageUrl: null, art: "montatura", bg: "azzurro" },
-  { id: "c4", name: "Felpe", category: "abbigliamento", note: "Hoodie e girocollo, anche oversize.", imageUrl: null, art: "felpa", bg: "arancio" },
-  { id: "c5", name: "T-shirt", category: "abbigliamento", note: "Grafiche, basic pesanti, boxy fit.", imageUrl: null, art: "tshirt", bg: "crema" },
-  { id: "c6", name: "Cappellini", category: "accessori", note: "Baseball cap e trucker.", imageUrl: null, art: "cappellino", bg: "giallo" },
-  { id: "c7", name: "Berretti", category: "accessori", note: "Beanie per l'inverno sul Titano.", imageUrl: null, art: "beanie", bg: "rosa" },
-  { id: "c8", name: "Calze", category: "accessori", note: "Colorate, in pacchi multipli.", imageUrl: null, art: "calze", bg: "azzurro" },
-  { id: "c9", name: "Marsupi e borse", category: "accessori", note: "Da portare a tracolla, ovunque.", imageUrl: null, art: "marsupio", bg: "arancio" },
-];

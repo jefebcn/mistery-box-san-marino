@@ -24,7 +24,7 @@ export interface AdminOrder {
   shippingCents: number;
   totalCents: number;
   createdAt: string;
-  items: { tierName: string; qty: number; unitPriceCents: number; size: string | null; fit: string | null }[];
+  items: { kind?: "box" | "prodotto"; tierName: string; qty: number; unitPriceCents: number; size: string | null; fit: string | null; productRef?: string | null }[];
 }
 
 export interface AdminOverview {
@@ -33,6 +33,8 @@ export interface AdminOverview {
   revenueCents: number;
   todo: { waitingPayment: number; toShip: number; toPrepare: number; readyForPickup: number };
   subscribers: number;
+  /** prodotti dello shop (tutti i tempi): pezzi e incassato */
+  shop?: { items: number; revenueCents: number };
 }
 
 export interface AdminDrop extends Drop {

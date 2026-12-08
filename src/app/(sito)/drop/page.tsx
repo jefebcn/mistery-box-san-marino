@@ -109,8 +109,8 @@ function Info() {
     {
       title: "Cosa può esserci",
       text: "Occhiali da sole e da vista, felpe, t-shirt, cappellini, accessori. Il contenuto esatto è la sorpresa.",
-      href: "/#cosa-trovi",
-      cta: "Guarda il catalogo",
+      href: "/cosa-cera-dentro",
+      cta: "Cosa c'era nei drop passati",
     },
     {
       title: "Spedizione",

@@ -2,6 +2,7 @@
 
 import { db, isDbConfigured } from "@/lib/supabase";
 import { shippingZone } from "@/lib/pricing";
+import { getShopProductsByIds } from "@/lib/shop/catalog";
 
 export type CheckoutState =
   | null
@@ -19,7 +20,54 @@ const ERRORS: Record<string, string> = {
   SOLD_OUT: "Troppo tardi: il drop è sold out.",
   DROP_NON_APERTO: "Il drop non è ancora aperto. Ci vediamo al countdown!",
   TAGLIA_MANCANTE: "Manca taglia o vestibilità su una box. Torna al carrello.",
+  PRODOTTO_NON_VALIDO: "Uno dei prodotti non è più in vendita. Torna al carrello.",
+  PRODOTTO_NON_DISPONIBILE: "Uno dei prodotti (o la sua taglia) è appena finito. Torna al carrello.",
+  NEGOZIO_SOLO_BOX: "In negozio si vendono solo le box da qui.",
 };
+
+type RawItem = { kind?: string; tierId?: string; productId?: string; qty?: number; size?: string | null; fit?: string | null };
+type OrderItem =
+  | { kind: "box"; tier_id: string; qty: number; size: string | null; fit: string | null }
+  | { kind: "prodotto"; product_ref: string; name: string; unit_price_cents: number; qty: number; size: string | null; image_url: string | null };
+
+/**
+ * I prodotti dello shop li ricontrolla il server sul catalogo vero:
+ * prezzo, disponibilità e taglia non si prendono mai dal browser.
+ */
+async function resolveItems(raw: RawItem[]): Promise<OrderItem[] | string> {
+  const items = raw.slice(0, 30);
+  const productIds = items.filter((i) => i.kind === "prodotto").map((i) => String(i.productId ?? ""));
+  const products = productIds.length ? await getShopProductsByIds(productIds) : new Map();
+  const out: OrderItem[] = [];
+  for (const i of items) {
+    const qty = Number(i.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) return "QUANTITA_NON_VALIDA";
+    if (i.kind !== "prodotto") {
+      out.push({ kind: "box", tier_id: String(i.tierId ?? ""), qty, size: i.size ?? null, fit: i.fit ?? null });
+      continue;
+    }
+    const p = products.get(String(i.productId ?? ""));
+    if (!p) return "PRODOTTO_NON_VALIDO";
+    if (!p.inStock) return "PRODOTTO_NON_DISPONIBILE";
+    let size: string | null = null;
+    if (p.sizes.length) {
+      const s = p.sizes.find((x: { label: string }) => x.label === i.size);
+      if (!s) return "TAGLIA_MANCANTE";
+      if (!s.inStock) return "PRODOTTO_NON_DISPONIBILE";
+      size = s.label;
+    }
+    out.push({
+      kind: "prodotto",
+      product_ref: p.id,
+      name: [p.brand, p.name].filter(Boolean).join(" "),
+      unit_price_cents: p.priceCents,
+      qty,
+      size,
+      image_url: p.images[0] ?? null,
+    });
+  }
+  return out;
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -47,18 +95,21 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
     return { ok: false, message: "Per confermare serve accettare termini e privacy.", field: "terms" };
   }
 
-  let items: { tier_id: string; qty: number; size: string | null; fit: string | null }[];
+  let raw: RawItem[];
   try {
-    const raw = JSON.parse(String(form.get("items") ?? "[]")) as { tierId: string; qty: number; size: string | null; fit: string | null }[];
-    items = raw.slice(0, 20).map((i) => ({ tier_id: String(i.tierId), qty: Number(i.qty), size: i.size ?? null, fit: i.fit ?? null }));
+    raw = JSON.parse(String(form.get("items") ?? "[]")) as RawItem[];
+    if (!Array.isArray(raw)) throw new Error();
   } catch {
     return { ok: false, message: ERRORS.CARRELLO_VUOTO };
   }
-  if (!items.length) return { ok: false, message: ERRORS.CARRELLO_VUOTO };
+  if (!raw.length) return { ok: false, message: ERRORS.CARRELLO_VUOTO };
 
   if (!isDbConfigured()) {
     return { ok: false, message: "Gli ordini online aprono con il primo drop. Tieniti pronto!" };
   }
+
+  const items = await resolveItems(raw);
+  if (typeof items === "string") return { ok: false, message: ERRORS[items] };
 
   const { data, error } = await db().rpc("place_order", {
     p_order: {

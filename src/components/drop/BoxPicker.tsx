@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { fits, quantityDiscounts, sizes } from "@/content/site";
-import { useCart } from "@/components/cart/CartProvider";
+import { isProduct, useCart, type BoxItem } from "@/components/cart/CartProvider";
 import { formatDropDay, formatDropTime, formatPrice, formatPriceShort } from "@/lib/format";
 import type { Drop, DropStatus, Tier } from "@/lib/types";
 
@@ -14,7 +14,8 @@ const tierBg: Record<Tier["key"], string> = {
 };
 
 export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: DropStatus; query?: string }) {
-  const { add, items } = useCart();
+  const { add, items: allItems } = useCart();
+  const items = allItems.filter((i): i is BoxItem => !isProduct(i));
   const firstAvailable = drop.tiers.find((t) => t.stockLeft > 0) ?? drop.tiers[0];
   const [tierId, setTierId] = useState(firstAvailable?.id ?? "");
   const [size, setSize] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
     }
     add(
       {
+        kind: "box",
         dropId: drop.id,
         tierId: tier.id,
         tierKey: tier.key,
