@@ -13,7 +13,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 
 export const metadata: Metadata = {
   title: "La box",
-  description: "Scegli la tua Mistery Box: Base, Plus o Premium. Occhiali e streetwear a sorpresa, a numero limitato.",
+  description: "Scegli la tua Mistery Box: Basic o Big. Abbigliamento, accessori e gadget a sorpresa, a numero limitato.",
   alternates: { canonical: "/drop" },
 };
 
@@ -94,7 +94,7 @@ async function DropContent({ searchParams }: { searchParams: Promise<Record<stri
             <NewsletterForm source="drop-sold-out" />
           </div>
         )}
-        <p className="mt-4 text-sm font-bold opacity-90">Da {formatPriceShort(minPrice)} · taglie S-XL uomo e donna</p>
+        <p className="mt-4 text-sm font-bold opacity-90">Da {formatPriceShort(minPrice)} · taglie XS–XXL uomo, donna, unisex</p>
       </PosterCard>
 
       <div className="mt-10">

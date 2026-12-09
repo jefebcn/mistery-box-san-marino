@@ -36,7 +36,7 @@ export function CounterSale({ tiers, status }: { tiers: Tier[]; status: DropStat
   const byId = new Map(tiers.map((t) => [t.id, t]));
   const used = (tierId: string) => lines.filter((l) => l.tierId === tierId).reduce((n, l) => n + l.qty, 0);
   const totals = computeTotals(
-    lines.map((l) => ({ priceCents: byId.get(l.tierId)?.priceCents ?? 0, qty: l.qty })),
+    lines.map((l) => ({ priceCents: byId.get(l.tierId)?.priceCents ?? 0, qty: l.qty, tierId: l.tierId, price3Cents: byId.get(l.tierId)?.price3Cents ?? null })),
     "ritiro_mik",
   );
 
@@ -154,7 +154,7 @@ export function CounterSale({ tiers, status }: { tiers: Tier[]; status: DropStat
           <dl className="mt-3 space-y-1 border-t-4 border-ink pt-3 text-lg">
             {totals.discount > 0 && (
               <div className="flex justify-between">
-                <dt>Sconto {totals.discountPercent}%</dt>
+                <dt>Offerta 3 box</dt>
                 <dd>−{formatPrice(totals.discount)}</dd>
               </div>
             )}

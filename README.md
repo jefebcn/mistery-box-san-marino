@@ -56,7 +56,7 @@ Box e prodotti stanno nello stesso carrello e nello stesso ordine.
   in quale categoria dello shop (`woo`) e quali non si mostrano (`excludedWooCategories`).
 - **Prezzi sicuri**: alla conferma il server rilegge prezzo, disponibilità e taglia dal
   catalogo; quello che arriva dal browser non conta.
-- **Sconto quantità**: vale solo sulle box. La spedizione gratis conta tutto l'ordine.
+- **Offerta 3 box**: ogni box può avere un prezzo per 3 (es. Basic 20 €, 3 a 50 €), da impostare in admin. Vale per 3 box dello stesso tipo, anche con taglie diverse, e solo sulle box. La spedizione gratis conta tutto l'ordine.
 - **Ordini**: codice `MB001-XXXXX` se c'è almeno una box, `MS-XXXXXX` se è solo shop.
   Nell'admin le righe shop sono segnate `[shop]`. Per ora l'ordine non scala il magazzino
   di mikstore.it: va preparato e scaricato a mano.
@@ -70,7 +70,7 @@ REST API → Aggiungi chiave, permessi **Lettura**.
 - `/admin/login`: password (`ADMIN_PASSWORD`, almeno 10 caratteri). La sessione dura 12 ore
   ed è un cookie firmato con `SESSION_SECRET` (almeno 32 caratteri). Cambiando la password,
   tutti i telefoni vengono disconnessi.
-- **Banco**: vendita in negozio. Scala gli stessi pezzi dell'online, con lo sconto quantità.
+- **Banco**: vendita in negozio. Scala gli stessi pezzi dell'online, con l'offerta 3 box.
 - **Ordini**: filtri per stato, ricerca, cambio stato. Annullando un ordine i pezzi tornano disponibili.
 - **Drop**: data e ora (di San Marino), stato, prezzi, pezzi e contenuto delle tre box.
   I pezzi totali non possono scendere sotto quelli già venduti.
@@ -82,7 +82,7 @@ Il database accetta le operazioni admin solo con `ADMIN_API_TOKEN`: nella tabell
 ## Database
 
 Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
-`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`, `0006_visite.sql`, `0007_email.sql`.
+`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`, `0006_visite.sql`, `0007_email.sql`, `0008_box_poster.sql`.
 
 ### Protezione dai bot (0005)
 
@@ -113,6 +113,12 @@ Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
 - Solo ordini online con email: le vendite al banco non ricevono email.
 - La tabella `order_emails` registra cosa è partito (con il codice Resend): la stessa email non parte due volte.
 - Testi in `src/lib/email/templates.ts`, invio in `src/lib/email/send.ts`.
+
+### Box come nei poster (0008)
+
+- Taglie dalla XS alla XXL e vestibilità uomo, donna o unisex (sito, banco e database).
+- Colonna `price3_cents` sulle box: prezzo per 3 box dello stesso tipo. Vuota = nessuna offerta.
+- Lo sconto in percentuale su 2 e 3 box è spento (`settings.discounts` vuoto).
 
 ## Sviluppo
 

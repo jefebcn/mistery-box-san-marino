@@ -80,7 +80,7 @@ function itemsTable(o: EmailOrder): string {
     `<tr><td style="padding:6px 0;font-family:${FONT};font-size:15px;color:${C.ink};${bold ? "font-weight:bold;" : ""}">${left}</td><td align="right" style="padding:6px 0;font-family:${FONT};font-size:15px;color:${C.ink};white-space:nowrap;${bold ? "font-weight:bold;" : ""}">${right}</td></tr>`;
   const rows = o.items.map((i) => row(`${i.qty} × ${esc(itemLabel(i))}`, formatPrice(i.qty * i.price)));
   const totals = [row("Subtotale", formatPrice(o.subtotal))];
-  if (o.discount > 0) totals.push(row("Sconto", `− ${formatPrice(o.discount)}`));
+  if (o.discount > 0) totals.push(row("Offerta 3 box", `− ${formatPrice(o.discount)}`));
   if (o.fulfillment === "spedizione") totals.push(row("Spedizione", o.shipping > 0 ? formatPrice(o.shipping) : "gratis"));
   else totals.push(row("Ritiro in negozio", "gratis"));
   totals.push(row("Totale", formatPrice(o.total), true));
@@ -116,7 +116,7 @@ Domande? Rispondi a questa email o scrivici su <a href="${site.whatsapp.url}" st
 
 function textItems(o: EmailOrder): string {
   const lines = o.items.map((i) => `- ${i.qty} × ${itemLabel(i)}: ${formatPrice(i.qty * i.price)}`);
-  if (o.discount > 0) lines.push(`Sconto: − ${formatPrice(o.discount)}`);
+  if (o.discount > 0) lines.push(`Offerta 3 box: − ${formatPrice(o.discount)}`);
   lines.push(o.fulfillment === "spedizione" ? `Spedizione: ${o.shipping > 0 ? formatPrice(o.shipping) : "gratis"}` : "Ritiro in negozio: gratis");
   lines.push(`Totale: ${formatPrice(o.total)}`);
   return lines.join("\n");

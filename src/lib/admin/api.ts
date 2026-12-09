@@ -26,12 +26,14 @@ const messages: Record<string, string> = {
   BOX_NON_TROVATA: "Box non trovata: ricarica la pagina.",
   SOLD_OUT: "Il drop è sold out.",
   PEZZI_FINITI: "Non ci sono abbastanza pezzi.",
+  PREZZO_3_NON_VALIDO: "il prezzo per 3 box deve essere meno di 3 box singole.",
 };
 
 function translate(raw: string): string {
   const [code, ...rest] = raw.split(":");
   if (code === "LIVELLO_CON_ORDINI") return `${rest[0]} ${messages[code]}`;
   if (code === "SOTTO_I_VENDUTI") return `${rest[0]}: ne hai già venduti ${rest[1]}, non puoi scendere sotto.`;
+  if (code === "PREZZO_3_NON_VALIDO") return `${rest[0]}: ${messages[code]}`;
   if (code === "PEZZI_FINITI") return `${rest[0]}: non ci sono abbastanza pezzi.`;
   return messages[code] ?? "Qualcosa non ha funzionato. Riprova.";
 }

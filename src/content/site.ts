@@ -92,17 +92,12 @@ export const countries: { code: string; name: string; zone: "IT" | "EU" }[] = [
   { code: "VA", name: "Città del Vaticano", zone: "IT" },
 ];
 
-/** Sconto quantità sul totale box: dalla quantità indicata in su. */
-export const quantityDiscounts = [
-  { minQty: 3, percent: 15 },
-  { minQty: 2, percent: 10 },
-] as const;
-
 /** Taglie e vestibilità per i capi d'abbigliamento. */
-export const sizes = ["S", "M", "L", "XL"] as const;
+export const sizes = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export const fits = [
   { id: "uomo", label: "Uomo" },
   { id: "donna", label: "Donna" },
+  { id: "unisex", label: "Unisex" },
 ] as const;
 
 export const nav = [

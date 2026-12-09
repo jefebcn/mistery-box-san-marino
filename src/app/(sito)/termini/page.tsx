@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { legal, quantityDiscounts, shipping, stores } from "@/content/site";
+import { legal, shipping, stores } from "@/content/site";
 import { formatPriceShort } from "@/lib/format";
 import { ContentShell, DraftNotice, PageHeader, Prose } from "@/components/ContentPage";
 
@@ -28,20 +28,16 @@ export default function TermsPage() {
         <h2>2. Cos&apos;è una Mistery Box</h2>
         <ul>
           <li>Una box a sorpresa con occhiali, abbigliamento e accessori. Il contenuto preciso non è comunicato prima dell&apos;apertura.</li>
-          <li>Per ogni livello (Base, Plus, Premium) descriviamo quanti e quali tipi di prodotti può contenere. Le immagini e gli esempi del catalogo sono indicativi.</li>
+          <li>Per ogni tipo di box (per esempio Basic e Big) descriviamo quanti e quali tipi di prodotti può contenere. Le immagini e gli esempi del catalogo sono indicativi.</li>
           <li>Tutti i prodotti sono nuovi. I capi d&apos;abbigliamento sono della taglia e vestibilità scelte al momento dell&apos;acquisto.</li>
           <li>Ogni drop ha un numero limitato di box. Quando finiscono, il drop è chiuso.</li>
         </ul>
 
         <h2>3. Prezzi</h2>
         <p>
-          I prezzi sono in euro e sono quelli indicati sul sito al momento dell&apos;ordine. Lo sconto quantità (
-          {quantityDiscounts
-            .slice()
-            .reverse()
-            .map((d) => `${d.minQty === 2 ? "2 box" : `${d.minQty} o più box`} -${d.percent}%`)
-            .join(", ")}
-          ) si applica sul totale delle box. Le spese di spedizione sono indicate nel checkout prima della conferma.
+          I prezzi sono in euro e sono quelli indicati sul sito al momento dell&apos;ordine. Dove è indicato un prezzo per
+          3 box, si applica a ogni gruppo di 3 box dello stesso tipo nello stesso ordine. Le spese di spedizione sono
+          indicate nel checkout prima della conferma.
         </p>
 
         <h2>4. Ordine</h2>
@@ -64,7 +60,8 @@ export default function TermsPage() {
         <p>
           Per gli acquisti online hai 14 giorni dalla consegna per recedere, e i prodotti hanno la garanzia legale di
           conformità. Come fare è spiegato in <Link href="/spedizioni-e-resi">Spedizioni e resi</Link>. Il fatto che il
-          contenuto sia a sorpresa non è un difetto e non limita questi diritti.
+          contenuto sia a sorpresa non è un difetto e non limita questi diritti. Non facciamo cambi di taglia. Gli
+          acquisti fatti in negozio non si possono cambiare né restituire, salvo la garanzia per i prodotti difettosi.
         </p>
 
         <h2>8. Dati personali</h2>

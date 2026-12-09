@@ -187,7 +187,7 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
         </ul>
         <dl className="mt-3 space-y-1.5">
           {totals.boxQty > 0 && <Row label="Box" value={formatPrice(totals.boxSubtotal)} />}
-          {totals.discount > 0 && <Row label={`Sconto box -${totals.discountPercent}%`} value={`-${formatPrice(totals.discount)}`} />}
+          {totals.discount > 0 && <Row label="Offerta 3 box" value={`-${formatPrice(totals.discount)}`} />}
           {totals.productSubtotal > 0 && <Row label="Shop" value={formatPrice(totals.productSubtotal)} />}
           <Row
             label={fulfillment === "spedizione" ? "Spedizione" : "Ritiro in negozio"}

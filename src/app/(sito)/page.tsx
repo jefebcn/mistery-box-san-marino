@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getCurrentDrop } from "@/lib/data";
 import { getShopProducts, pickFeatured } from "@/lib/shop/catalog";
 import { formatPriceShort } from "@/lib/format";
-import { quantityDiscounts, shipping, site } from "@/content/site";
+import { shipping, site } from "@/content/site";
 import { DropHero, DropHeroSkeleton } from "@/components/drop/DropHero";
 import { CategoryTiles } from "@/components/shop/CategoryTiles";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -65,7 +65,7 @@ function SectionTitle({ id, children, className = "" }: { id: string; children: 
 
 function HowItWorks() {
   const steps = [
-    { n: 1, title: "Scegli", text: "Base, Plus o Premium. Se ci sono vestiti, scegli taglia e vestibilità.", href: "/drop", cta: "Vai alla box" },
+    { n: 1, title: "Scegli", text: "Basic o Big. Poi scegli taglia e uomo, donna o unisex.", href: "/drop", cta: "Vai alla box" },
     { n: 2, title: "Apri", text: "Arriva a casa in 2-7 giorni, o la ritiri gratis in negozio a San Marino.", href: "/spedizioni-e-resi", cta: "Spedizioni e ritiro" },
     { n: 3, title: "Scopri", text: "Occhiali, streetwear, accessori. Cosa? Lo sai solo quando la apri.", href: "/cosa-cera-dentro", cta: "Cosa c'era dentro" },
   ];
@@ -105,9 +105,9 @@ async function Tiers() {
     <section aria-labelledby="le-box" className="mx-auto mt-14 max-w-5xl px-4 md:mt-20">
       <SectionTitle id="le-box">Le box</SectionTitle>
       <p className="mt-3 max-w-xl text-lg">
-        Tre livelli, una regola: dentro c&apos;è sempre più valore di quello che paghi. Il resto è sorpresa.
+        Una regola sola: dentro c&apos;è sempre più valore di quello che paghi. Il resto è sorpresa.
       </p>
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
+      <div className={`mt-8 grid gap-6 ${drop.tiers.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
         {drop.tiers.map((t, i) => (
           <Link
             key={t.id}
@@ -124,11 +124,13 @@ async function Tiers() {
         ))}
       </div>
       <ul className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
-        {[...quantityDiscounts].reverse().map((d) => (
-          <li key={d.minQty} className="rounded-full border-4 border-ink bg-white px-4 py-2">
-            {d.minQty === 2 ? "2 box" : `${d.minQty}+ box`}: -{d.percent}%
-          </li>
-        ))}
+        {drop.tiers
+          .filter((t) => t.price3Cents != null && t.price3Cents < t.priceCents * 3)
+          .map((t) => (
+            <li key={t.id} className="rounded-full border-4 border-ink bg-ink px-4 py-2 text-giallo">
+              3 {t.name} a {formatPriceShort(t.price3Cents!)}
+            </li>
+          ))}
         <li className="rounded-full border-4 border-ink bg-white px-4 py-2">
           Spedizione gratis da {formatPriceShort(shipping.freeOverCents)}
         </li>

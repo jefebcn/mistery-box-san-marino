@@ -31,9 +31,10 @@ function romeParts(iso: string): { date: string; time: string } {
 }
 
 const defaultTiers = [
-  { key: "base" as const, name: "Base", priceCents: 2900, stockTotal: 60, contents: "1 pezzo a sorpresa", hasClothing: true },
-  { key: "plus" as const, name: "Plus", priceCents: 4900, stockTotal: 40, contents: "1 pezzo plus a sorpresa", hasClothing: true },
-  { key: "premium" as const, name: "Premium", priceCents: 8900, stockTotal: 20, contents: "2 pezzi o un pacco grande", hasClothing: true },
+  // come nei poster del negozio: Basic e Big con l'offerta 3 box; la terza box parte spenta
+  { key: "base" as const, name: "Basic", priceCents: 2000, price3Cents: 5000 as number | null, stockTotal: 60, contents: "1 capo d'abbigliamento + 1 accessorio + 1 gadget.", hasClothing: true, active: true },
+  { key: "plus" as const, name: "Big", priceCents: 4000, price3Cents: 10000 as number | null, stockTotal: 40, contents: "2 capi d'abbigliamento + 1 o più accessori + 1 o più gadget.", hasClothing: true, active: true },
+  { key: "premium" as const, name: "Premium", priceCents: 8900, price3Cents: null as number | null, stockTotal: 20, contents: "2 pezzi o un pacco grande", hasClothing: true, active: false },
 ];
 
 function toValues(drop: Drop | null, template: Drop | null, nextNumber: number): DropFormValues {
@@ -51,9 +52,10 @@ function toValues(drop: Drop | null, template: Drop | null, nextNumber: number):
       const t = source?.tiers.find((x) => x.key === d.key);
       return {
         key: d.key,
-        active: source ? Boolean(t) : true,
+        active: source ? Boolean(t) : d.active,
         name: t?.name ?? d.name,
         priceCents: t?.priceCents ?? d.priceCents,
+        price3Cents: t ? t.price3Cents : d.price3Cents,
         contents: t?.contents ?? d.contents,
         // un drop nuovo parte con i pezzi del precedente, ma senza venduti
         stockTotal: t?.stockTotal ?? d.stockTotal,

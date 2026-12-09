@@ -115,12 +115,16 @@ export async function saveDrop(_prev: ActionState, form: FormData): Promise<Acti
     active: form.get(`${key}_active`) === "on",
     name: String(form.get(`${key}_name`) ?? "").trim(),
     price_cents: cents(form.get(`${key}_price`)),
+    // vuoto = nessuna offerta 3 box
+    price3_cents: String(form.get(`${key}_price3`) ?? "").trim() === "" ? null : cents(form.get(`${key}_price3`)),
     contents: String(form.get(`${key}_contents`) ?? "").trim(),
     stock_total: Number(form.get(`${key}_stock`) ?? 0),
     has_clothing: form.get(`${key}_clothing`) === "on",
   }));
   const bad = tiers.find((t) => t.active && (!Number.isFinite(t.price_cents) || !Number.isInteger(t.stock_total)));
   if (bad) return { ok: false, message: `Controlla prezzo e pezzi della ${bad.name || bad.key}.` };
+  const bad3 = tiers.find((t) => t.active && t.price3_cents !== null && (!Number.isFinite(t.price3_cents) || t.price3_cents >= t.price_cents * 3));
+  if (bad3) return { ok: false, message: `Il prezzo per 3 della ${bad3.name || bad3.key} deve essere meno di 3 box singole.` };
   if (!tiers.some((t) => t.active)) return { ok: false, message: "Serve almeno un livello attivo." };
 
   const id = String(form.get("id") ?? "");

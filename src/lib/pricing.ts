@@ -1,20 +1,21 @@
-import { countries, quantityDiscounts, shipping } from "@/content/site";
+import { countries, shipping } from "@/content/site";
 
 /**
  * Calcolo dei totali mostrato nel carrello e nel checkout.
  * Il totale vero dell'ordine lo ricalcola il database con le stesse regole
- * (tabella settings), quindi qui serve solo per far vedere i numeri al cliente.
+ * (offerta 3 box sul livello, spedizione in settings), quindi qui serve solo
+ * per far vedere i numeri al cliente.
  */
 export type Fulfillment = "spedizione" | "ritiro_pepitos" | "ritiro_mik";
 
 export interface Totals {
   qty: number;
-  /** solo le box: lo sconto quantità vale per loro */
+  /** solo le box: l'offerta 3 box vale per loro */
   boxQty: number;
   boxSubtotal: number;
   productSubtotal: number;
   subtotal: number;
-  discountPercent: number;
+  /** offerta 3 box: quanto si risparmia */
   discount: number;
   shipping: number;
   /** false se è spedizione ma il paese non è ancora scelto */
@@ -24,8 +25,19 @@ export interface Totals {
   missingForFree: number;
 }
 
-export function discountPercentFor(qty: number): number {
-  return quantityDiscounts.reduce((best, d) => (qty >= d.minQty && d.percent > best ? d.percent : best), 0);
+/** Prezzo di n box dello stesso tipo, con l'offerta 3 box se c'è (es. 4 Basic = 50 € + 20 €). */
+export function boxesPrice(priceCents: number, price3Cents: number | null | undefined, qty: number): number {
+  if (price3Cents == null || price3Cents >= priceCents * 3) return priceCents * qty;
+  return Math.floor(qty / 3) * price3Cents + (qty % 3) * priceCents;
+}
+
+export interface TotalsLine {
+  priceCents: number;
+  qty: number;
+  kind?: "box" | "prodotto";
+  /** box: livello e prezzo per 3, per l'offerta 3 box */
+  tierId?: string;
+  price3Cents?: number | null;
 }
 
 export function shippingZone(countryCode: string): "IT" | "EU" | null {
@@ -33,7 +45,7 @@ export function shippingZone(countryCode: string): "IT" | "EU" | null {
 }
 
 export function computeTotals(
-  lines: { priceCents: number; qty: number; kind?: "box" | "prodotto" }[],
+  lines: TotalsLine[],
   fulfillment: Fulfillment | null = null,
   country = "",
 ): Totals {
@@ -42,9 +54,17 @@ export function computeTotals(
   const boxQty = boxes.reduce((n, l) => n + l.qty, 0);
   const boxSubtotal = boxes.reduce((n, l) => n + l.priceCents * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.priceCents * l.qty, 0);
-  // lo sconto quantità vale solo sulle box; la spedizione gratis conta tutto l'ordine
-  const discountPercent = discountPercentFor(boxQty);
-  const discount = Math.round((boxSubtotal * discountPercent) / 100);
+  // offerta 3 box: conta le box dello stesso tipo, anche con taglie diverse.
+  // La spedizione gratis guarda tutto l'ordine.
+  const byTier = new Map<string, { priceCents: number; price3Cents: number | null; qty: number }>();
+  for (const l of boxes) {
+    if (!l.tierId) continue;
+    const g = byTier.get(l.tierId) ?? { priceCents: l.priceCents, price3Cents: l.price3Cents ?? null, qty: 0 };
+    g.qty += l.qty;
+    byTier.set(l.tierId, g);
+  }
+  let discount = 0;
+  for (const g of byTier.values()) discount += g.priceCents * g.qty - boxesPrice(g.priceCents, g.price3Cents, g.qty);
   const afterDiscount = subtotal - discount;
   const free = afterDiscount >= shipping.freeOverCents;
 
@@ -63,7 +83,6 @@ export function computeTotals(
     boxSubtotal,
     productSubtotal: subtotal - boxSubtotal,
     subtotal,
-    discountPercent,
     discount,
     shipping: ship,
     shippingKnown,

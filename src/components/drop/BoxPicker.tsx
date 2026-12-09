@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { fits, quantityDiscounts, sizes } from "@/content/site";
+import { fits, sizes } from "@/content/site";
 import { isProduct, useCart, type BoxItem } from "@/components/cart/CartProvider";
 import { formatDropDay, formatDropTime, formatPrice, formatPriceShort } from "@/lib/format";
+import { boxesPrice } from "@/lib/pricing";
 import type { Drop, DropStatus, Tier } from "@/lib/types";
 
 const tierBg: Record<Tier["key"], string> = {
@@ -32,8 +33,9 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
   const open = status === "aperto";
   const inCart = items.filter((i) => i.tierId === tier.id).reduce((n, i) => n + i.qty, 0);
   const maxQty = Math.max(0, Math.min(10, tier.stockLeft - inCart));
-  const cartQty = items.reduce((n, i) => n + i.qty, 0);
-  const nextDiscount = [...quantityDiscounts].reverse().find((d) => cartQty + qty < d.minQty);
+  // offerta 3 box: conta anche quelle dello stesso tipo già nel carrello
+  const offer = tier.price3Cents != null && tier.price3Cents < tier.priceCents * 3;
+  const toOffer = offer ? 3 - ((inCart + qty) % 3) : 0;
 
   function selectTier(id: string) {
     setTierId(id);
@@ -79,7 +81,7 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
           <span className="mr-2 inline-flex h-9 w-9 items-center justify-center rounded-full border-4 border-ink bg-giallo text-lg">1</span>
           Scegli la box
         </legend>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className={`mt-4 grid gap-4 ${drop.tiers.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {drop.tiers.map((t) => {
             const soldOut = t.stockLeft <= 0;
             const selected = t.id === tier.id;
@@ -105,6 +107,11 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
                     {formatPriceShort(t.priceCents)}
                   </span>
                 </span>
+                {t.price3Cents != null && t.price3Cents < t.priceCents * 3 && (
+                  <span className="mt-2 self-start rounded-full border-4 border-ink bg-ink px-3 py-0.5 font-display text-base uppercase text-giallo">
+                    3 box a {formatPriceShort(t.price3Cents)}
+                  </span>
+                )}
                 <span className="mt-2 flex-1 text-base leading-snug">{t.contents}</span>
                 <span className="mt-3 flex items-center justify-between gap-2 text-sm font-bold">
                   <span>{soldOut ? "Finita" : open ? `Ne restano ${t.stockLeft}` : `${t.stockTotal} pezzi`}</span>
@@ -158,11 +165,13 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
         </h2>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <Stepper value={qty} min={1} max={Math.max(1, maxQty)} onChange={setQty} label={`Quantità Box ${tier.name}`} />
-          <p className="text-sm font-bold">
-            {nextDiscount
-              ? `Con ${nextDiscount.minQty} box nel carrello: -${nextDiscount.percent}% su tutto.`
-              : `Sconto quantità attivo: -${quantityDiscounts[0].percent}%.`}
-          </p>
+          {offer && (
+            <p className="text-sm font-bold">
+              {toOffer === 3
+                ? `Offerta attiva: ogni 3 Box ${tier.name} paghi ${formatPriceShort(tier.price3Cents!)}.`
+                : `Ancora ${toOffer} e prendi 3 Box ${tier.name} a ${formatPriceShort(tier.price3Cents!)}.`}
+            </p>
+          )}
         </div>
       </div>
 
@@ -184,7 +193,7 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
         <div className="mx-auto flex max-w-5xl items-center gap-4">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">Box {tier.name} × {qty}</p>
-            <p className="font-display text-2xl leading-none">{formatPrice(tier.priceCents * qty)}</p>
+            <p className="font-display text-2xl leading-none">{formatPrice(boxesPrice(tier.priceCents, tier.price3Cents, qty))}</p>
           </div>
           <button type="button" onClick={onAdd} disabled={!open || maxQty === 0} className="btn-pop ml-auto flex-1 whitespace-nowrap !px-4 !text-base min-[400px]:!text-lg md:flex-none md:!px-8">
             {status === "in_arrivo"

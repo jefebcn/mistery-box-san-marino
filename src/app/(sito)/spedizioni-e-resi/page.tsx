@@ -45,11 +45,10 @@ export default function ShippingPage() {
         </ul>
         <p>Indirizzi e orari in <Link href="/dove-siamo">Dove siamo</Link>.</p>
 
-        <h2>Cambio taglia</h2>
+        <h2>Cambi</h2>
         <p>
-          Se un capo non ti va, scrivici entro 14 giorni dalla consegna o dal ritiro. Se è nuovo, mai lavato e con le
-          etichette, proviamo a cambiartelo con un&apos;altra taglia, se disponibile. Per la spedizione del cambio ti diciamo
-          noi come fare.
+          Dopo l&apos;acquisto non facciamo cambi di taglia né di box: per questo scegli bene tipo, taglia e vestibilità.
+          Le box sono divise in uomo, donna e unisex, con taglie dalla XS alla XXL.
         </p>
 
         <h2>Diritto di recesso (acquisti online)</h2>
@@ -68,7 +67,7 @@ export default function ShippingPage() {
             con lo stesso metodo di pagamento. Possiamo aspettare di aver ricevuto la box prima di rimborsare.
           </li>
         </ul>
-        <p>Le box comprate al banco in negozio non hanno diritto di recesso, ma vale il cambio taglia qui sopra.</p>
+        <p>Le box comprate in negozio non si possono cambiare né restituire dopo l&apos;acquisto.</p>
 
         <h2>Pacco danneggiato o prodotto difettoso</h2>
         <p>

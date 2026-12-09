@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { startTransition, useActionState, useTransition } from "react";
 import { deleteDrop, saveDrop, type ActionState } from "@/app/admin/actions";
 import type { DropStatus, TierKey } from "@/lib/types";
 
@@ -17,6 +17,7 @@ export interface DropFormValues {
     active: boolean;
     name: string;
     priceCents: number;
+    price3Cents: number | null;
     contents: string;
     stockTotal: number;
     sold: number;
@@ -39,7 +40,16 @@ export function DropForm({ values, canDelete }: { values: DropFormValues; canDel
   const [deleting, startDelete] = useTransition();
 
   return (
-    <form action={action} className="space-y-6">
+    <form
+      // invio a mano: con action={...} React svuota il modulo anche quando c'è un errore,
+      // e si perderebbero le modifiche appena scritte
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="space-y-6"
+    >
       <input type="hidden" name="id" value={values.id} />
 
       <section className="card-pop space-y-4 bg-white p-5">
@@ -94,7 +104,7 @@ export function DropForm({ values, canDelete }: { values: DropFormValues; canDel
             <input type="checkbox" name={`${t.key}_active`} defaultChecked={t.active} className="h-6 w-6 accent-ink" />
             {t.key} attiva
           </label>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block font-bold">
               Nome
               <input name={`${t.key}_name`} defaultValue={t.name} maxLength={40} className="input-pop mt-1" />
@@ -102,6 +112,17 @@ export function DropForm({ values, canDelete }: { values: DropFormValues; canDel
             <label className="block font-bold">
               Prezzo (€)
               <input name={`${t.key}_price`} defaultValue={euro(t.priceCents)} inputMode="decimal" pattern="[0-9]+([,.][0-9]{1,2})?" className="input-pop mt-1" />
+            </label>
+            <label className="block font-bold">
+              Prezzo per 3 box (€)
+              <input
+                name={`${t.key}_price3`}
+                defaultValue={t.price3Cents == null ? "" : euro(t.price3Cents)}
+                placeholder="nessuna offerta"
+                inputMode="decimal"
+                pattern="[0-9]+([,.][0-9]{1,2})?"
+                className="input-pop mt-1"
+              />
             </label>
             <label className="block font-bold">
               Pezzi totali
@@ -119,7 +140,7 @@ export function DropForm({ values, canDelete }: { values: DropFormValues; canDel
           </label>
           <label className="flex items-center gap-3 font-bold">
             <input type="checkbox" name={`${t.key}_clothing`} defaultChecked={t.hasClothing} className="h-5 w-5 accent-ink" />
-            Può contenere vestiti (chiede taglia e uomo/donna)
+            Può contenere vestiti (chiede taglia e uomo/donna/unisex)
           </label>
         </fieldset>
       ))}

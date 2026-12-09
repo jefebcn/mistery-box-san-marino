@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { TotalsLine } from "@/lib/pricing";
 import type { Tier } from "@/lib/types";
 import { checkShopItems, type ShopCheck } from "@/app/(sito)/shop/actions";
 import { isProduct, useCart, type CartItem } from "./CartProvider";
@@ -8,6 +9,8 @@ import { isProduct, useCart, type CartItem } from "./CartProvider";
 export type CartLine = CartItem & {
   /** il prezzo attuale (quello salvato nel carrello potrebbe essere vecchio) */
   currentPriceCents: number;
+  /** box: prezzo attuale per 3 (offerta 3 box) */
+  currentPrice3Cents: number | null;
   problem: string | null;
 };
 
@@ -52,7 +55,7 @@ export function useValidatedCart(tiers: Tier[]) {
           if (!size) problem = "Scegli di nuovo la taglia: questa non c'è più.";
           else if (!size.inStock) problem = `Taglia ${item.size} finita.`;
         }
-        return { ...item, currentPriceCents: p?.priceCents ?? item.priceCents, problem };
+        return { ...item, currentPriceCents: p?.priceCents ?? item.priceCents, currentPrice3Cents: null, problem };
       }
       const tier = byId.get(item.tierId) ?? null;
       let problem: string | null = null;
@@ -63,7 +66,7 @@ export function useValidatedCart(tiers: Tier[]) {
         if (tier.stockLeft <= 0) problem = "Finita, mi dispiace.";
         else if (already + item.qty > tier.stockLeft) problem = `Ne restano solo ${Math.max(0, tier.stockLeft - already)}.`;
       }
-      return { ...item, currentPriceCents: tier?.priceCents ?? item.priceCents, problem };
+      return { ...item, currentPriceCents: tier?.priceCents ?? item.priceCents, currentPrice3Cents: tier?.price3Cents ?? null, problem };
     });
   }, [cart.items, tiers, checked, productKey]);
 
@@ -79,7 +82,11 @@ export function useValidatedCart(tiers: Tier[]) {
   };
 }
 
-/** Per i totali: prezzo attuale e tipo di riga. */
-export function totalsInput(lines: CartLine[]) {
-  return lines.map((l) => ({ priceCents: l.currentPriceCents, qty: l.qty, kind: isProduct(l) ? ("prodotto" as const) : ("box" as const) }));
+/** Per i totali: prezzo attuale, tipo di riga e offerta 3 box. */
+export function totalsInput(lines: CartLine[]): TotalsLine[] {
+  return lines.map((l) =>
+    isProduct(l)
+      ? { priceCents: l.currentPriceCents, qty: l.qty, kind: "prodotto" }
+      : { priceCents: l.currentPriceCents, qty: l.qty, kind: "box", tierId: l.tierId, price3Cents: l.currentPrice3Cents },
+  );
 }

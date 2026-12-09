@@ -12,6 +12,8 @@ export interface Tier {
   stockLeft: number;
   /** true se la box contiene vestiti: al checkout si sceglie taglia e vestibilità */
   hasClothing: boolean;
+  /** Offerta 3 box: prezzo per 3 box di questo tipo (null = nessuna offerta) */
+  price3Cents: number | null;
 }
 
 export interface Drop {

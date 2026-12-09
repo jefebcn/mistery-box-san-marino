@@ -11,7 +11,7 @@ import { ProductImage } from "@/components/shop/ProductImage";
 import { isProduct, MAX_QTY } from "./CartProvider";
 import { totalsInput, useValidatedCart, type CartLine } from "./useValidatedCart";
 
-export const fitLabel: Record<string, string> = { uomo: "Uomo", donna: "Donna" };
+export const fitLabel: Record<string, string> = { uomo: "Uomo", donna: "Donna", unisex: "Unisex" };
 
 export function CartView({ tiers, status, query = "" }: { tiers: Tier[]; status: DropStatus; query?: string }) {
   const { lines, valid, ready, setQty, remove, hasProblems, hasBoxes, hasProducts, checking } = useValidatedCart(tiers);
@@ -75,7 +75,7 @@ export function CartView({ tiers, status, query = "" }: { tiers: Tier[]; status:
         <h2 id="riepilogo" className="font-display text-2xl uppercase">Riepilogo</h2>
         <dl className="mt-4 space-y-2">
           {boxCount > 0 && <Row label={`Box (${boxCount})`} value={formatPrice(totals.boxSubtotal)} />}
-          {totals.discount > 0 && <Row label={`Sconto box -${totals.discountPercent}%`} value={`-${formatPrice(totals.discount)}`} />}
+          {totals.discount > 0 && <Row label="Offerta 3 box" value={`-${formatPrice(totals.discount)}`} />}
           {productCount > 0 && <Row label={`Shop (${productCount})`} value={formatPrice(totals.productSubtotal)} />}
           <Row label="Spedizione" value={totals.missingForFree === 0 ? "Gratis" : "Al checkout"} />
         </dl>
