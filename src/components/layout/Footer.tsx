@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { legalNav, nav, site, stores } from "@/content/site";
+import { legal, legalNav, nav, site, stores } from "@/content/site";
 import { InstagramIcon, TikTokIcon } from "@/components/icons";
 import { CookieSettingsButton } from "./CookieBanner";
 
@@ -81,7 +81,7 @@ export function Footer() {
 
         <StarsLine className="mt-12" />
         <p className="mt-4 text-center text-xs text-crema/70">
-          © {site.name} · Repubblica di San Marino
+          © {site.name} · {legal.company} · COE {legal.coe} · {legal.license} · Repubblica di San Marino
         </p>
       </div>
     </footer>

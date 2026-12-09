@@ -123,14 +123,16 @@ export const legalNav = [
 ] as const;
 
 /**
- * Dati legali del venditore, usati in privacy, termini e note legali.
- * TODO: da completare prima del lancio e da far verificare a un professionista.
+ * Dati legali del venditore, usati in privacy, termini e footer
+ * (gli stessi di Pepitos Eyewear e Mik Store: Mien Srl).
+ * draft: i testi legali restano "bozza" finché non li verifica un professionista.
  */
 export const legal = {
   draft: true,
-  company: "[Ragione sociale]",
-  address: "[Sede legale], Repubblica di San Marino",
-  coe: "[Codice operatore economico]",
+  company: "Mien Srl",
+  address: "Via Tre Settembre 99, 47891 Dogana, Repubblica di San Marino",
+  coe: "SM28499",
+  license: "Autorizzazione N. 938 per la Licenza E-commerce Nr. 11266",
   email: site.email,
   lastUpdate: "8 dicembre 2026",
 } as const;

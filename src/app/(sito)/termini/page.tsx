@@ -20,7 +20,7 @@ export default function TermsPage() {
 
         <h2>1. Chi vende</h2>
         <p>
-          Le Mistery Box sono vendute da {legal.company}, {legal.address}, codice operatore economico {legal.coe}, email{" "}
+          Le Mistery Box sono vendute da {legal.company}, {legal.address}, codice operatore economico {legal.coe}, {legal.license}, email{" "}
           <a href={`mailto:${legal.email}`}>{legal.email}</a>. I prodotti nelle box sono selezionati con i negozi{" "}
           {stores.map((s) => s.name).join(" e ")} di San Marino.
         </p>
