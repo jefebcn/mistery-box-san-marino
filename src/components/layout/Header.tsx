@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { nav, site } from "@/content/site";
 import { useCart } from "@/components/cart/CartProvider";
 import logo from "../../../public/brand/logo-compatto.png";
-import { InstagramIcon, TikTokIcon } from "@/components/icons";
+import { InstagramIcon } from "@/components/icons";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -108,9 +108,6 @@ export function Header() {
           <div className="mt-auto flex gap-3 pt-10">
             <a href={site.social.instagram.url} target="_blank" rel="noopener noreferrer" className="btn-pop flex-1 !px-4 !text-base">
               <InstagramIcon /> Instagram
-            </a>
-            <a href={site.social.tiktok.url} target="_blank" rel="noopener noreferrer" className="btn-pop flex-1 !px-4 !text-base">
-              <TikTokIcon /> TikTok
             </a>
           </div>
         </div>

@@ -11,7 +11,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { PosterCard } from "@/components/PosterCard";
 import { Sticker } from "@/components/Sticker";
-import { InstagramIcon, TikTokIcon } from "@/components/icons";
+import { InstagramIcon } from "@/components/icons";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -199,7 +199,7 @@ function Social() {
     <section aria-labelledby="social-title" className="mx-auto mb-16 mt-16 max-w-5xl px-4 md:mb-24 md:mt-24">
       <SectionTitle id="social-title">Seguici</SectionTitle>
       <p className="mt-3 max-w-xl text-lg">I drop si annunciano lì per primi. Poi qui.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:max-w-md">
         <a
           href={site.social.instagram.url}
           target="_blank"
@@ -210,18 +210,6 @@ function Social() {
           <span>
             <span className="block font-display text-2xl uppercase">Instagram</span>
             <span className="font-bold">{site.social.instagram.handle}</span>
-          </span>
-        </a>
-        <a
-          href={site.social.tiktok.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="card-pop flex items-center gap-4 bg-giallo p-5 transition-transform hover:-translate-y-1"
-        >
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-ink bg-white"><TikTokIcon size={28} /></span>
-          <span>
-            <span className="block font-display text-2xl uppercase">TikTok</span>
-            <span className="font-bold">{site.social.tiktok.handle}</span>
           </span>
         </a>
       </div>

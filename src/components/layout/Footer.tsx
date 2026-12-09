@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { legal, legalNav, nav, site, stores } from "@/content/site";
-import { InstagramIcon, TikTokIcon } from "@/components/icons";
+import { InstagramIcon } from "@/components/icons";
 import { CookieSettingsButton } from "./CookieBanner";
 
 export function Footer() {
@@ -58,15 +58,6 @@ export function Footer() {
                 aria-label="Instagram"
               >
                 <InstagramIcon />
-              </a>
-              <a
-                href={site.social.tiktok.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-crema hover:bg-crema hover:text-ink"
-                aria-label="TikTok"
-              >
-                <TikTokIcon />
               </a>
             </div>
             <p className="mt-3 text-sm">

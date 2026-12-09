@@ -39,7 +39,7 @@ export const faq: { group: string; color: "giallo" | "rosa" | "azzurro" | "carta
       },
       {
         q: "Quando esce il prossimo?",
-        a: "Data e ora le annunciamo prima su Instagram e TikTok e a chi è iscritto alla nostra email. In home trovi il countdown.",
+        a: "Data e ora le annunciamo prima su Instagram e a chi è iscritto alla nostra email. In home trovi il countdown.",
       },
       {
         q: "Quante box ci sono?",

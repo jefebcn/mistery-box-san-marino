@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/content/site";
 import { ContentShell, PageHeader } from "@/components/ContentPage";
-import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
+import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Contatti",
-  description: "Scrivi a Mistery Box San Marino: WhatsApp, email, Instagram, TikTok o passa in negozio.",
+  description: "Scrivi a Mistery Box San Marino: WhatsApp, email, Instagram o passa in negozio.",
   alternates: { canonical: "/contatti" },
 };
 
@@ -43,24 +43,12 @@ export default function ContattiPage() {
           href={site.social.instagram.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="card-pop flex items-center gap-4 bg-carta p-5 transition-transform hover:-translate-y-1"
+          className="card-pop flex items-center gap-4 bg-carta p-5 transition-transform hover:-translate-y-1 sm:col-span-2"
         >
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-4 border-ink bg-rosa"><InstagramIcon size={28} /></span>
           <span>
             <span className="block font-display text-xl uppercase">DM su Instagram</span>
             <span className="font-bold">{site.social.instagram.handle}</span>
-          </span>
-        </a>
-        <a
-          href={site.social.tiktok.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="card-pop flex items-center gap-4 bg-carta p-5 transition-transform hover:-translate-y-1"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-4 border-ink bg-azzurro text-white"><TikTokIcon size={28} /></span>
-          <span>
-            <span className="block font-display text-xl uppercase">TikTok</span>
-            <span className="font-bold">{site.social.tiktok.handle}</span>
           </span>
         </a>
       </div>
