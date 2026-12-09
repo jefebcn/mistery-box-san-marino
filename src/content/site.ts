@@ -13,9 +13,9 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mistery-box-san-marino.vercel.app",
   locale: "it_IT",
   timeZone: "Europe/Rome",
-  // TODO: account social da confermare
+  // Instagram confermato; TikTok da confermare
   social: {
-    instagram: { handle: "@misteryboxsanmarino", url: "https://www.instagram.com/misteryboxsanmarino" },
+    instagram: { handle: "@misterybox_sanmarino", url: "https://www.instagram.com/misterybox_sanmarino" },
     tiktok: { handle: "@misteryboxsanmarino", url: "https://www.tiktok.com/@misteryboxsanmarino" },
   },
   // TODO: email da confermare
