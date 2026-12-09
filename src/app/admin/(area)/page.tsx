@@ -7,6 +7,8 @@ import { effectiveStatus, totalLeft, totalStock } from "@/lib/data";
 import { dropNumber, formatDropDay, formatDropTime, formatPrice } from "@/lib/format";
 import { AdminTitle, ErrorBox, NotReady, Stat } from "@/components/admin/ui";
 import { DropStatusPill } from "@/components/admin/DropStatusPill";
+import { after } from "next/server";
+import { sendPendingEmails } from "@/lib/email/send";
 
 export const metadata: Metadata = { title: "Panoramica" };
 
@@ -26,6 +28,8 @@ export default async function AdminHome() {
   try {
     // prima libera i pezzi degli ordini non pagati scaduti
     await adminRpc("admin_expire_unpaid");
+    // avvisa per email chi aveva un ordine annullato da solo (se Resend è configurato)
+    after(sendPendingEmails);
     data = await adminRpc<AdminOverview>("admin_overview");
   } catch (e) {
     return <ErrorBox message={e instanceof AdminError ? e.message : "Errore nel caricamento."} />;

@@ -2,6 +2,8 @@
 
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { sendOrderEmail, sendPendingEmails } from "@/lib/email/send";
 import { db, isDbConfigured } from "@/lib/supabase";
 import { shippingZone } from "@/lib/pricing";
 import { getShopProductsByIds } from "@/lib/shop/catalog";
@@ -155,7 +157,12 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
     return { ok: false, message: code ? ERRORS[code] : "Qualcosa è andato storto. Riprova tra un attimo." };
   }
 
-  const result = data as { code: string; total: number };
+  const result = data as { id: string; code: string; total: number };
+  // conferma via email dopo la risposta (se Resend è configurato), più quelle rimaste indietro
+  after(async () => {
+    await sendOrderEmail(result.id, "conferma");
+    await sendPendingEmails();
+  });
   return { ok: true, code: result.code, totalCents: result.total, fulfillment, email };
 }
 

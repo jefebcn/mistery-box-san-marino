@@ -38,6 +38,9 @@ Per vedere la home negli altri stati, in anteprima: `/?stato=aperto` e `/?stato=
 | `MIKSTORE_URL` | indirizzo del negozio WooCommerce (es. `https://www.mikstore.it`) |
 | `MIKSTORE_KEY` | chiave API WooCommerce di Mik Store, **solo lettura** |
 | `MIKSTORE_SECRET` | segreto della chiave API WooCommerce |
+| `RESEND_API_KEY` | chiave di Resend per le email ai clienti (segreta) |
+| `EMAIL_FROM` | mittente delle email, es. `Mistery Box San Marino <ordini@tuodominio>` (dominio verificato su Resend) |
+| `EMAIL_REPLY_TO` | facoltativa: dove arrivano le risposte dei clienti (se manca, l'email di Contatti) |
 
 Senza le variabili Supabase il sito mostra dati di esempio.
 
@@ -79,7 +82,7 @@ Il database accetta le operazioni admin solo con `ADMIN_API_TOKEN`: nella tabell
 ## Database
 
 Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
-`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`, `0006_visite.sql`.
+`0001_schema.sql`, `0002_seed.sql` (dati iniziali), `0003_admin.sql`, `0004_shop.sql`, `0005_anti_bot.sql`, `0006_visite.sql`, `0007_email.sql`.
 
 ### Protezione dai bot (0005)
 
@@ -100,6 +103,16 @@ Le migrazioni sono in `supabase/migrations`, da applicare in ordine:
   computer, paese. Bot e pagine admin non si contano. I dati più vecchi di 12 mesi si cancellano.
 - In admin: riquadro in Home e pagina **Visite** con il grafico degli ultimi 14 giorni.
 - Per sapere da quale post arrivano le persone, nei link usa `?utm_source=instagram` (o `tiktok`).
+
+### Email ai clienti (0007)
+
+- Partono solo se su Vercel ci sono `RESEND_API_KEY` ed `EMAIL_FROM`: senza, il sito non manda email.
+- **Conferma** dopo il checkout; **pronto per il ritiro**, **spedito** e **annullato** quando in admin
+  cambi lo stato. Anche gli ordini annullati da soli dopo 48 ore ricevono l'avviso (il sito controlla
+  dopo ogni ordine e ogni volta che apri l'admin), ma solo se avevano ricevuto la conferma.
+- Solo ordini online con email: le vendite al banco non ricevono email.
+- La tabella `order_emails` registra cosa è partito (con il codice Resend): la stessa email non parte due volte.
+- Testi in `src/lib/email/templates.ts`, invio in `src/lib/email/send.ts`.
 
 ## Sviluppo
 

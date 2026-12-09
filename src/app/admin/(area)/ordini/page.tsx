@@ -8,6 +8,8 @@ import { formatPrice } from "@/lib/format";
 import { countries, site } from "@/content/site";
 import { AdminTitle, ErrorBox, NotReady } from "@/components/admin/ui";
 import { OrderActions } from "@/components/admin/OrderActions";
+import { after } from "next/server";
+import { sendPendingEmails } from "@/lib/email/send";
 
 export const metadata: Metadata = { title: "Ordini" };
 
@@ -41,6 +43,8 @@ export default async function OrdiniPage(props: PageProps<"/admin/ordini">) {
   try {
     // prima libera i pezzi degli ordini non pagati scaduti
     await adminRpc("admin_expire_unpaid");
+    // avvisa per email chi aveva un ordine annullato da solo (se Resend è configurato)
+    after(sendPendingEmails);
     data = await adminRpc("admin_list_orders", {
       p_filter: { view, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
     });

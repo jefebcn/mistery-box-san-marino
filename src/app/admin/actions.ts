@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendOrderEmail } from "@/lib/email/send";
 import { adminConfigProblem, checkPassword, endSession, requireAdmin, startSession } from "@/lib/admin/session";
 import { AdminError, adminRpc } from "@/lib/admin/api";
 import type { AdminOrder, OrderStatus } from "@/lib/admin/types";
@@ -82,6 +84,10 @@ export async function setOrderStatus(orderId: string, status: OrderStatus): Prom
   await requireAdmin();
   try {
     await adminRpc<AdminOrder>("admin_set_order_status", { p_id: orderId, p_status: status });
+    // email al cliente (solo ordini online con email; mai due volte la stessa)
+    if (status === "pronto_ritiro" || status === "spedito" || status === "annullato") {
+      after(() => sendOrderEmail(orderId, status));
+    }
     refreshAdmin();
     return { ok: true, message: "Fatto." };
   } catch (e) {
