@@ -9,7 +9,7 @@ export const site = {
   shortName: "Mistery Box",
   tagline: "Sorprese dal Titano",
   description:
-    "Box a sorpresa con occhiali e streetwear da San Marino. Escono a drop, a numero limitato: quando finiscono, finiscono.",
+    "Box a sorpresa da San Marino: abbigliamento, accessori e gadget. Escono a drop, a numero limitato: quando finiscono, finiscono.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mistery-box-san-marino.vercel.app",
   locale: "it_IT",
   timeZone: "Europe/Rome",
@@ -128,5 +128,5 @@ export const legal = {
   coe: "SM28499",
   license: "Autorizzazione N. 938 per la Licenza E-commerce Nr. 11266",
   email: site.email,
-  lastUpdate: "8 dicembre 2026",
+  lastUpdate: "18 dicembre 2026",
 } as const;

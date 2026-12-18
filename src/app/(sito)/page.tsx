@@ -40,7 +40,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 }
 
 function Ticker() {
-  const items = ["Occhiali + streetwear", "Numero limitato", "Sorprese dal Titano", "Online e in negozio", "Quando finisce, finisce"];
+  const items = ["Abbigliamento + gadget", "Numero limitato", "Sorprese dal Titano", "Online e in negozio", "Quando finisce, finisce"];
   const row = [...items, ...items];
   return (
     <div className="overflow-hidden border-b-4 border-ink bg-giallo py-2" aria-hidden="true">
@@ -67,7 +67,7 @@ function HowItWorks() {
   const steps = [
     { n: 1, title: "Scegli", text: "Basic o Big. Poi scegli taglia e uomo, donna o unisex.", href: "/drop", cta: "Vai alla box" },
     { n: 2, title: "Apri", text: "Arriva a casa in 2-7 giorni, o la ritiri gratis in negozio a San Marino.", href: "/spedizioni-e-resi", cta: "Spedizioni e ritiro" },
-    { n: 3, title: "Scopri", text: "Occhiali, streetwear, accessori. Cosa? Lo sai solo quando la apri.", href: "/cosa-cera-dentro", cta: "Cosa c'era dentro" },
+    { n: 3, title: "Scopri", text: "Abbigliamento, accessori, gadget. Cosa? Lo sai solo quando la apri.", href: "/cosa-cera-dentro", cta: "Cosa c'era dentro" },
   ];
   return (
     <section aria-labelledby="come-funziona" className="mt-14 border-y-4 border-ink bg-azzurro py-12 text-white md:mt-20 md:py-16">

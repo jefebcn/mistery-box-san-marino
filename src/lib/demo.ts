@@ -12,7 +12,7 @@ export const demoDrop: Drop = {
   // sabato 16 gennaio 2027, ore 17:00 a San Marino
   opensAt: "2027-01-16T16:00:00.000Z",
   description:
-    "La prima box dal Titano. Dentro: occhiali e streetwear scelti uno per uno. Cosa? Sorpresa.",
+    "La prima box dal Titano. Dentro: abbigliamento, accessori e gadget scelti uno per uno. Cosa? Sorpresa.",
   tiers: [
     {
       id: "demo-base",

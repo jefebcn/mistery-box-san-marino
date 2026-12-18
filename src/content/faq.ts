@@ -9,11 +9,11 @@ export const faq: { group: string; color: "giallo" | "rosa" | "azzurro" | "carta
     items: [
       {
         q: "Cos'è una Mistery Box?",
-        a: "Una scatola a sorpresa con occhiali e streetwear scelti dai negozi di San Marino. Sai quanto spendi, non sai cosa trovi. Il bello è quello.",
+        a: "Una scatola a sorpresa con abbigliamento, accessori e gadget scelti dai negozi di San Marino. Sai quanto spendi, non sai cosa trovi. Il bello è quello.",
       },
       {
         q: "Cosa c'è dentro?",
-        a: "Occhiali da sole o da vista, capi streetwear e accessori. Il contenuto preciso è la sorpresa: nella pagina della box trovi esempi di cosa può uscire, mai lo spoiler.",
+        a: "Basic: 1 capo d'abbigliamento, 1 accessorio e 1 gadget. Big: 2 capi d'abbigliamento, 1 o più accessori e 1 o più gadget. Il contenuto preciso è la sorpresa: nella pagina della box trovi esempi di cosa può uscire, mai lo spoiler.",
       },
       {
         q: "Che differenza c'è tra Basic e Big?",

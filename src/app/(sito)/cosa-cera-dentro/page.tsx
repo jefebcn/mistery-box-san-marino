@@ -9,7 +9,7 @@ import { Sticker } from "@/components/Sticker";
 
 export const metadata: Metadata = {
   title: "Cosa c'era dentro",
-  description: "I reveal dei drop passati: occhiali e streetwear usciti nelle Mistery Box di San Marino.",
+  description: "I reveal dei drop passati: abbigliamento, accessori e gadget usciti nelle Mistery Box di San Marino.",
   alternates: { canonical: "/cosa-cera-dentro" },
 };
 

@@ -136,7 +136,7 @@ export function BoxPicker({ drop, status, query = "" }: { drop: Drop; status: Dr
             Taglia e vestibilità
           </legend>
           <p id={`${uid}-size-help`} className="mt-2 max-w-xl">
-            Se nella tua box esce un capo, sarà di questa taglia. Gli occhiali vanno bene per tutti.
+            Se nella tua box esce un capo, sarà di questa taglia. Accessori e gadget vanno bene per tutti.
           </p>
           <div className="mt-4 flex flex-wrap gap-3" role="radiogroup" aria-label="Taglia">
             {sizes.map((s) => (

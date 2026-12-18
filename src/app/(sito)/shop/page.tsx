@@ -21,7 +21,7 @@ export default async function ShopPage() {
 
   return (
     <div className="mx-auto mb-16 max-w-6xl px-4 pt-8 md:mb-24 md:pt-12">
-      <div className="relative">
+      <div className="relative min-h-24 md:min-h-0">
         <h1 className="title-outline text-[clamp(3.2rem,16vw,7rem)]">Shop</h1>
         <Sticker name="occhiali" rotate={8} className="absolute -top-2 right-0 h-auto w-24 md:w-36" />
       </div>

@@ -27,7 +27,7 @@ export default function TermsPage() {
 
         <h2>2. Cos&apos;è una Mistery Box</h2>
         <ul>
-          <li>Una box a sorpresa con occhiali, abbigliamento e accessori. Il contenuto preciso non è comunicato prima dell&apos;apertura.</li>
+          <li>Una box a sorpresa con abbigliamento, accessori e gadget. Il contenuto preciso non è comunicato prima dell&apos;apertura.</li>
           <li>Per ogni tipo di box (per esempio Basic e Big) descriviamo quanti e quali tipi di prodotti può contenere. Le immagini e gli esempi del catalogo sono indicativi.</li>
           <li>Tutti i prodotti sono nuovi. I capi d&apos;abbigliamento sono della taglia e vestibilità scelte al momento dell&apos;acquisto.</li>
           <li>Ogni drop ha un numero limitato di box. Quando finiscono, il drop è chiuso.</li>
