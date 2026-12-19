@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -12,6 +13,9 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { PosterCard } from "@/components/PosterCard";
 import { Sticker } from "@/components/Sticker";
 import { InstagramIcon } from "@/components/icons";
+import boxProdotto from "../../../public/foto/box-prodotto.jpg";
+import boxApertaLuce from "../../../public/foto/box-aperta-luce.jpg";
+import boxInMano from "../../../public/foto/box-in-mano.jpg";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -29,6 +33,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense fallback={null}>
         <Tiers />
       </Suspense>
+
+      <Mystery />
 
       <ShopTeaser />
 
@@ -66,7 +72,7 @@ function SectionTitle({ id, children, className = "" }: { id: string; children: 
 function HowItWorks() {
   const steps = [
     { n: 1, title: "Scegli", text: "Basic o Big. Poi scegli taglia e uomo, donna o unisex.", href: "/drop", cta: "Vai alla box" },
-    { n: 2, title: "Apri", text: "Arriva a casa in 2-7 giorni, o la ritiri gratis in negozio a San Marino.", href: "/spedizioni-e-resi", cta: "Spedizioni e ritiro" },
+    { n: 2, title: "Apri", text: "Arriva a casa in 72 ore (Express 24/48), o la ritiri gratis in negozio a San Marino.", href: "/spedizioni-e-resi", cta: "Spedizioni e ritiro" },
     { n: 3, title: "Scopri", text: "Abbigliamento, accessori, gadget. Cosa? Lo sai solo quando la apri.", href: "/cosa-cera-dentro", cta: "Cosa c'era dentro" },
   ];
   return (
@@ -112,8 +118,18 @@ async function Tiers() {
           <Link
             key={t.id}
             href="/drop"
-            className={`card-pop group flex flex-col p-5 transition-transform hover:-translate-y-1 ${colors[i % colors.length]}`}
+            className={`card-pop group flex flex-col overflow-hidden p-5 transition-transform hover:-translate-y-1 ${colors[i % colors.length]}`}
           >
+            <div className="relative -mx-5 -mt-5 mb-4 aspect-[4/3] border-b-4 border-ink bg-white">
+              <Image
+                src={boxProdotto}
+                alt={`La Mistery Box ${t.name}: scatola nera con l'adesivo del logo`}
+                fill
+                placeholder="blur"
+                sizes="(min-width: 768px) 480px, 100vw"
+                className="object-cover"
+              />
+            </div>
             <div className="flex items-start justify-between gap-2">
               <h3 className="font-display text-4xl uppercase md:text-3xl lg:text-4xl">{t.name}</h3>
               <span className="shrink-0 whitespace-nowrap rounded-xl border-4 border-ink bg-white px-3 py-1 font-display text-2xl">{formatPriceShort(t.priceCents)}</span>
@@ -138,6 +154,39 @@ async function Tiers() {
       </ul>
       <div className="mt-8">
         <Link href="/drop" className="btn-pop">Vai alla box</Link>
+      </div>
+    </section>
+  );
+}
+
+function Mystery() {
+  return (
+    <section aria-labelledby="mistero" className="mx-auto mt-16 max-w-5xl px-4 md:mt-24">
+      <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10">
+        <div className="card-pop relative aspect-[3/4] overflow-hidden bg-ink md:order-2">
+          <Image
+            src={boxApertaLuce}
+            alt="Una Mistery Box socchiusa: dentro si vede solo una luce gialla"
+            fill
+            placeholder="blur"
+            sizes="(min-width: 768px) 480px, 100vw"
+            className="object-cover"
+          />
+        </div>
+        <div>
+          <SectionTitle id="mistero">Cosa c&apos;è dentro?</SectionTitle>
+          <p className="mt-3 max-w-md text-lg">
+            Abbigliamento, accessori e gadget dai nostri negozi di San Marino. Cosa, di preciso, lo scopri solo quando la apri.
+          </p>
+          {/* segnaposto: qui andranno le foto vere del contenuto, dopo il primo drop */}
+          <div className="mt-6 rounded-3xl border-4 border-dashed border-ink bg-carta p-5">
+            <p className="font-display text-2xl uppercase leading-tight">Le foto vere arrivano col primo drop</p>
+            <p className="mt-2">Quando il drop N° 001 finisce, mostriamo tutto quello che c&apos;era dentro le box.</p>
+            <Link href="/cosa-cera-dentro" className="mt-3 inline-block font-bold underline underline-offset-4">
+              Cosa c&apos;era dentro →
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -199,21 +248,35 @@ function Newsletter() {
 function Social() {
   return (
     <section aria-labelledby="social-title" className="mx-auto mb-16 mt-16 max-w-5xl px-4 md:mb-24 md:mt-24">
-      <SectionTitle id="social-title">Seguici</SectionTitle>
-      <p className="mt-3 max-w-xl text-lg">I drop si annunciano lì per primi. Poi qui.</p>
-      <div className="mt-6 grid gap-4 sm:max-w-md">
-        <a
-          href={site.social.instagram.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="card-pop flex items-center gap-4 bg-rosa p-5 transition-transform hover:-translate-y-1"
-        >
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-ink bg-white"><InstagramIcon size={28} /></span>
-          <span>
-            <span className="block font-display text-2xl uppercase">Instagram</span>
-            <span className="font-bold">{site.social.instagram.handle}</span>
-          </span>
-        </a>
+      <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10">
+        <div>
+          <SectionTitle id="social-title">Seguici</SectionTitle>
+          <p className="mt-3 max-w-xl text-lg">I drop si annunciano lì per primi. Poi qui.</p>
+          <div className="mt-6 grid gap-4 sm:max-w-md">
+            <a
+              href={site.social.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="card-pop flex items-center gap-4 bg-rosa p-5 transition-transform hover:-translate-y-1"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-ink bg-white"><InstagramIcon size={28} /></span>
+              <span>
+                <span className="block font-display text-2xl uppercase">Instagram</span>
+                <span className="font-bold">{site.social.instagram.handle}</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <div className="card-pop relative aspect-[3/4] overflow-hidden bg-ink" style={{ transform: "rotate(1.5deg)" }}>
+          <Image
+            src={boxInMano}
+            alt="Una persona porta tre Mistery Box una sopra l'altra"
+            fill
+            placeholder="blur"
+            sizes="(min-width: 768px) 480px, 100vw"
+            className="object-cover"
+          />
+        </div>
       </div>
     </section>
   );
