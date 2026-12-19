@@ -120,7 +120,7 @@ async function Tiers() {
             href="/drop"
             className={`card-pop group flex flex-col overflow-hidden p-5 transition-transform hover:-translate-y-1 ${colors[i % colors.length]}`}
           >
-            <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/10] border-b-4 border-ink bg-white">
+            <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/10] border-b-4 border-ink bg-[#fafafa]">
               <Image
                 src={boxProdotto}
                 alt={`La Mistery Box ${t.name}: scatola nera con l'adesivo del logo`}
