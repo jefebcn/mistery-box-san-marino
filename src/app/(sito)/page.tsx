@@ -150,11 +150,11 @@ async function ShopTeaser() {
   return (
     <section aria-labelledby="shop-home" className="mx-auto mt-16 max-w-6xl px-4 md:mt-24">
       <div className="relative">
-        <SectionTitle id="shop-home" className="max-w-[12ch]">Lo shop</SectionTitle>
+        <SectionTitle id="shop-home" className="max-w-[12ch]">La vetrina</SectionTitle>
         <Sticker name="occhiali" rotate={8} className="absolute -top-6 right-0 h-auto w-24 md:w-36" />
       </div>
       <p className="mt-3 max-w-xl text-lg">
-        Non ti va la sorpresa? Prendi a colpo sicuro: occhiali e streetwear, nello stesso carrello delle box.
+        La vetrina dei nostri negozi: occhiali e streetwear da provare a San Marino.
       </p>
       <div className="mt-8">
         <CategoryTiles products={products} />
@@ -171,7 +171,7 @@ async function ShopTeaser() {
         ))}
       </ul>
       <div className="mt-4">
-        <Link href="/shop" className="btn-pop">Vai allo shop</Link>
+        <Link href="/shop" className="btn-pop">Guarda la vetrina</Link>
       </div>
     </section>
   );

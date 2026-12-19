@@ -14,17 +14,12 @@ export const categoryBg: Record<string, string> = {
 
 /** Categorie cliccabili, ognuna con la foto di un suo prodotto. Le vuote non si mostrano. */
 export function CategoryTiles({ products, active, compact = false }: { products: ShopProduct[]; active?: string; compact?: boolean }) {
-  const saleCount = products.filter((p) => p.regularCents > p.priceCents).length;
   const tiles: { href: string; slug: string; label: string; bg: string; count: number; image: string | undefined }[] = shopCategories
     .map((c) => {
       const list = products.filter((p) => p.category === c.slug);
       return { href: `/shop/${c.slug}`, slug: c.slug, label: c.short, bg: categoryBg[c.color], count: list.length, image: list.find((p) => p.images.length)?.images[0] };
     })
     .filter((t) => t.count > 0);
-  if (saleCount > 0) {
-    const first = products.find((p) => p.regularCents > p.priceCents && p.images.length);
-    tiles.push({ href: "/shop/offerte", slug: "offerte", label: "Offerte", bg: "bg-ink text-giallo", count: saleCount, image: first?.images[0] });
-  }
 
   if (compact) {
     return (

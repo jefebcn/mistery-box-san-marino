@@ -4,9 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getShopProduct, getShopProducts } from "@/lib/shop/catalog";
 import { shopCategories } from "@/content/shop";
-import { shipping, site } from "@/content/site";
-import { formatPrice, formatPriceShort } from "@/lib/format";
-import { AddToCart } from "@/components/shop/AddToCart";
+import { site, stores } from "@/content/site";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import { ProductGrid } from "@/components/shop/ProductCard";
 
@@ -22,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/prodotto/[sl
   const title = [p.brand, p.name].filter(Boolean).join(" ");
   return {
     title,
-    description: `${title} a ${formatPrice(p.priceCents)}. Spedizione in Italia e UE o ritiro gratis a San Marino.`,
+    description: `${title}: in vetrina nei nostri negozi a San Marino.`,
     openGraph: p.images[0] ? { images: [{ url: p.images[0] }] } : undefined,
   };
 }
@@ -41,7 +39,6 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
   const p = await getShopProduct((await params).slug);
   if (!p) notFound();
   const cat = shopCategories.find((c) => c.slug === p.category);
-  const sale = p.regularCents > p.priceCents;
   const related = (await getShopProducts()).filter((x) => x.category === p.category && x.id !== p.id && x.inStock).slice(0, 4);
 
   const jsonLd = {
@@ -50,13 +47,7 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
     name: p.name,
     image: p.images,
     brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
-    offers: {
-      "@type": "Offer",
-      price: (p.priceCents / 100).toFixed(2),
-      priceCurrency: "EUR",
-      availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${site.url}/shop/prodotto/${p.slug}`,
-    },
+    url: `${site.url}/shop/prodotto/${p.slug}`,
   };
 
   return (
@@ -73,33 +64,36 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
         <div>
           {p.brand && <p className="font-bold uppercase tracking-wider text-ink/60">{p.brand}</p>}
           <h1 className="mt-1 font-display text-[clamp(2rem,7vw,3.25rem)] uppercase leading-[0.95]">{p.name}</h1>
-          <p className="mt-4 flex flex-wrap items-baseline gap-3">
-            <span className="font-display text-4xl">{formatPrice(p.priceCents)}</span>
-            {sale && (
-              <>
-                <s className="text-xl text-ink/50">{formatPrice(p.regularCents)}</s>
-                <span className="rotate-[-4deg] rounded-full border-[3px] border-ink bg-rosa px-3 py-0.5 font-bold text-white">
-                  -{Math.round((1 - p.priceCents / p.regularCents) * 100)}%
-                </span>
-              </>
-            )}
-          </p>
-
-          <div className="mt-6">
-            <AddToCart product={p} />
+          <div className="mt-6 rounded-3xl border-4 border-ink bg-giallo p-5 shadow-pop-sm">
+            <p className="font-display text-2xl uppercase">Solo in vetrina</p>
+            <p className="mt-2">
+              Questo non si compra online: lo trovi in negozio a San Marino. Prima di passare, chiedici su WhatsApp se
+              c&apos;è ancora.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a
+                href={`${site.whatsapp.url}?text=${encodeURIComponent(`Ciao! È disponibile in negozio: ${[p.brand, p.name].filter(Boolean).join(" ")}?`)}`}
+                className="btn-pop !bg-ink !text-giallo"
+              >
+                Chiedi su WhatsApp
+              </a>
+              <Link href="/dove-siamo" className="btn-pop">Dove siamo</Link>
+            </div>
           </div>
 
-          <ul className="mt-8 space-y-3 rounded-3xl border-4 border-ink bg-carta p-5">
-            <li>
-              <strong>Spedizione</strong> Standard {formatPriceShort(shipping.methods.standard.priceCents)} (72 ore) o Express{" "}
-              {formatPriceShort(shipping.methods.express.priceCents)} (24/48 ore). Standard gratis da {formatPriceShort(shipping.freeStandardOverCents)}.
-            </li>
-            <li><strong>Ritiro in negozio</strong> a San Marino, gratis: lo scegli al checkout.</li>
-            <li>
-              <strong>Resi</strong> entro 14 giorni.{" "}
-              <Link href="/spedizioni-e-resi" className="underline underline-offset-4">Come funziona</Link>
-            </li>
+          <ul className="mt-6 space-y-2 rounded-3xl border-4 border-ink bg-carta p-5">
+            {stores.map((st) => (
+              <li key={st.id}>
+                <strong>{st.name}</strong> · {st.address}
+              </li>
+            ))}
           </ul>
+
+          <div className="mt-6 rounded-3xl border-4 border-ink bg-azzurro p-5 text-white">
+            <p className="font-display text-xl uppercase">Online si comprano le Mistery Box</p>
+            <p className="mt-1">Vestiti, accessori e gadget a sorpresa, spediti a casa tua.</p>
+            <Link href="/drop" className="btn-pop mt-4">Vai alla box</Link>
+          </div>
 
           {p.description && (
             <div className="mt-6">

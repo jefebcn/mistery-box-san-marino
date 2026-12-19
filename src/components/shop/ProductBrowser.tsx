@@ -5,12 +5,10 @@ import type { ShopProduct } from "@/lib/shop/types";
 import { ProductGrid } from "./ProductCard";
 
 const PAGE = 24;
-type Sort = "novita" | "prezzo-su" | "prezzo-giu" | "sconto";
+type Sort = "novita" | "nome";
 const sorts: { value: Sort; label: string }[] = [
   { value: "novita", label: "Novità" },
-  { value: "prezzo-su", label: "Prezzo: dal più basso" },
-  { value: "prezzo-giu", label: "Prezzo: dal più alto" },
-  { value: "sconto", label: "Sconto più alto" },
+  { value: "nome", label: "Nome: A-Z" },
 ];
 
 /** Griglia di una categoria: ordinamento, filtro per brand e "mostra altri". */
@@ -27,12 +25,9 @@ export function ProductBrowser({ products }: { products: ShopProduct[] }) {
   }, [products]);
 
   const list = useMemo(() => {
-    const off = (p: ShopProduct) => (p.regularCents > p.priceCents ? 1 - p.priceCents / p.regularCents : 0);
     const filtered = products.filter((p) => (!brand || p.brand === brand) && (!onlyAvailable || p.inStock));
     const sorted = [...filtered];
-    if (sort === "prezzo-su") sorted.sort((a, b) => a.priceCents - b.priceCents);
-    if (sort === "prezzo-giu") sorted.sort((a, b) => b.priceCents - a.priceCents);
-    if (sort === "sconto") sorted.sort((a, b) => off(b) - off(a));
+    if (sort === "nome") sorted.sort((a, b) => a.name.localeCompare(b.name, "it"));
     // gli esauriti in fondo, sempre
     return sorted.sort((a, b) => Number(b.inStock) - Number(a.inStock));
   }, [products, sort, brand, onlyAvailable]);

@@ -26,6 +26,7 @@ const ERRORS: Record<string, string> = {
   DROP_NON_APERTO: "Il drop non è ancora aperto. Ci vediamo al countdown!",
   TAGLIA_MANCANTE: "Manca taglia o vestibilità su una box. Torna al carrello.",
   PRODOTTO_NON_VALIDO: "Uno dei prodotti non è più in vendita. Torna al carrello.",
+  SOLO_VETRINA: "I prodotti dello shop sono solo in vetrina: online si comprano le Mistery Box. Toglili dal carrello.",
   PRODOTTO_NON_DISPONIBILE: "Uno dei prodotti (o la sua taglia) è appena finito. Torna al carrello.",
   NEGOZIO_SOLO_BOX: "In negozio si vendono solo le box da qui.",
   TROPPI_ORDINI: "Troppi ordini in poco tempo da questa connessione. Riprova tra qualche minuto.",
@@ -45,6 +46,8 @@ type OrderItem =
  */
 async function resolveItems(raw: RawItem[]): Promise<OrderItem[] | string> {
   const items = raw.slice(0, 30);
+  // lo shop è solo una vetrina: online si vendono soltanto le box
+  if (items.some((i) => i.kind === "prodotto")) return "SOLO_VETRINA";
   const productIds = items.filter((i) => i.kind === "prodotto").map((i) => String(i.productId ?? ""));
   const products = productIds.length ? await getShopProductsByIds(productIds) : new Map();
   const out: OrderItem[] = [];

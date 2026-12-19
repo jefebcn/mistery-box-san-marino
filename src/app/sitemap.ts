@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: p === "" || p === "/drop" || p === "/shop" ? "daily" : "monthly",
     priority: p === "" ? 1 : p === "/drop" || p === "/shop" ? 0.9 : 0.5,
   }));
-  const categories: MetadataRoute.Sitemap = [...shopCategories.map((c) => c.slug), "offerte"].map((slug) => ({
+  const categories: MetadataRoute.Sitemap = shopCategories.map((c) => c.slug).map((slug) => ({
     url: `${site.url}/shop/${slug}`,
     changeFrequency: "daily",
     priority: 0.7,

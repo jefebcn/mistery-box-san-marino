@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getShopProducts, isOnSale } from "@/lib/shop/catalog";
+import { getShopProducts } from "@/lib/shop/catalog";
 import { shopCategories } from "@/content/shop";
 import { CategoryTiles } from "@/components/shop/CategoryTiles";
 import { ProductBrowser } from "@/components/shop/ProductBrowser";
-
-const extra = { offerte: { name: "Offerte", intro: "Stessa roba, prezzo più basso. Finché ce n'è." } } as const;
 
 const intros: Record<string, string> = {
   occhiali: "Da sole, da sci, da tutti i giorni. Scegli la faccia che vuoi avere quest'anno.",
@@ -19,13 +17,12 @@ const intros: Record<string, string> = {
 };
 
 function resolve(slug: string) {
-  if (slug === "offerte") return { slug, ...extra.offerte };
   const c = shopCategories.find((x) => x.slug === slug);
   return c ? { slug, name: c.name, intro: intros[c.slug] ?? "" } : null;
 }
 
 export function generateStaticParams() {
-  return [...shopCategories.map((c) => ({ categoria: c.slug })), { categoria: "offerte" }];
+  return shopCategories.map((c) => ({ categoria: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/shop/[categoria]">): Promise<Metadata> {
@@ -38,7 +35,7 @@ export default async function CategoryPage({ params }: PageProps<"/shop/[categor
   const cat = resolve((await params).categoria);
   if (!cat) notFound();
   const all = await getShopProducts();
-  const products = cat.slug === "offerte" ? all.filter(isOnSale) : all.filter((p) => p.category === cat.slug);
+  const products = all.filter((p) => p.category === cat.slug);
   // la descrizione serve solo nella scheda prodotto: non la mandiamo al browser
   const light = products.map((p) => ({ ...p, description: "" }));
 

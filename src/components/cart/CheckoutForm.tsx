@@ -94,11 +94,11 @@ export function CheckoutForm({
             : hasProblems
               ? "Alcune cose nel carrello non sono più disponibili."
               : status === "in_arrivo"
-                ? "Le box le potrai prendere quando il drop si apre. Il resto dello shop invece è già tuo: togli le box dal carrello."
+                ? "Le box le potrai prendere quando il drop si apre."
                 : "Il drop è sold out: togli le box dal carrello per comprare il resto."}
         </p>
-        <Link href={lines.length === 0 ? "/shop" : `/carrello${query}`} className="btn-pop mt-5">
-          {lines.length === 0 ? "Vai allo shop" : "Torna al carrello"}
+        <Link href={lines.length === 0 ? `/drop${query}` : `/carrello${query}`} className="btn-pop mt-5">
+          {lines.length === 0 ? "Scegli la box" : "Torna al carrello"}
         </Link>
       </div>
     );

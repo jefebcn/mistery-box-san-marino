@@ -28,7 +28,6 @@ export function CartView({ tiers, status, query = "" }: { tiers: Tier[]; status:
         <p className="mt-2 max-w-sm">Qui dentro non c&apos;è niente. Ancora per poco, speriamo.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href={`/drop${query}`} className="btn-pop">Scegli la box</Link>
-          <Link href="/shop" className="btn-pop !bg-white">Vai allo shop</Link>
         </div>
       </div>
     );
@@ -112,7 +111,6 @@ export function CartView({ tiers, status, query = "" }: { tiers: Tier[]; status:
         )}
         <div className="mt-4 flex justify-center gap-5 text-center font-bold">
           <Link href={`/drop${query}`} className="underline underline-offset-4">Aggiungi box</Link>
-          <Link href="/shop" className="underline underline-offset-4">{hasProducts ? "Torna allo shop" : "Vai allo shop"}</Link>
         </div>
       </aside>
     </div>

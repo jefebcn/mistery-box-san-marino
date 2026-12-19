@@ -64,8 +64,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
+      // lo shop è solo vetrina: i prodotti rimasti in un carrello vecchio si tolgono
       // eslint-disable-next-line react-hooks/set-state-in-effect -- lettura iniziale dal browser
-      if (raw) setItems(JSON.parse(raw) as CartItem[]);
+      if (raw) setItems((JSON.parse(raw) as CartItem[]).filter((i) => !isProduct(i)));
     } catch {
       /* carrello corrotto: si riparte vuoti */
     }
