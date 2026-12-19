@@ -14,6 +14,7 @@ import { PosterCard } from "@/components/PosterCard";
 import { Sticker } from "@/components/Sticker";
 import { InstagramIcon } from "@/components/icons";
 import boxProdotto from "../../../public/foto/box-prodotto.jpg";
+import boxBig from "../../../public/foto/box-big.jpg";
 import boxApertaLuce from "../../../public/foto/box-aperta-luce.jpg";
 import boxInMano from "../../../public/foto/box-in-mano.jpg";
 
@@ -120,10 +121,14 @@ async function Tiers() {
             href="/drop"
             className={`card-pop group flex flex-col overflow-hidden p-5 transition-transform hover:-translate-y-1 ${colors[i % colors.length]}`}
           >
-            <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/10] border-b-4 border-ink bg-[#fafafa]">
+            <div className={`relative -mx-5 -mt-5 mb-4 aspect-[16/10] border-b-4 border-ink ${isBig(t.name) ? "bg-[#fdfdfd]" : "bg-[#fafafa]"}`}>
               <Image
-                src={boxProdotto}
-                alt={`La Mistery Box ${t.name}: scatola nera con l'adesivo del logo`}
+                src={isBig(t.name) ? boxBig : boxProdotto}
+                alt={
+                  isBig(t.name)
+                    ? "La Mistery Box Big: la scatola grande davanti, quella della Basic dietro per confronto"
+                    : `La Mistery Box ${t.name}: scatola nera con l'adesivo del logo`
+                }
                 fill
                 placeholder="blur"
                 sizes="(min-width: 768px) 480px, 100vw"
@@ -158,6 +163,9 @@ async function Tiers() {
     </section>
   );
 }
+
+/** la Big ha la sua foto: scatola grande accanto a quella piccola */
+const isBig = (name: string) => /big/i.test(name);
 
 function Mystery() {
   return (
