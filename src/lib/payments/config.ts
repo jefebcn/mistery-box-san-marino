@@ -6,8 +6,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * mai nel codice (il repository è pubblico).
  *
  * Bonifico: BANK_HOLDER, BANK_NAME, BANK_IBAN, BANK_BIC.
- * PayPal: PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET e PAYPAL_ENV ("live" per i soldi veri,
- * qualsiasi altro valore o vuoto = sandbox, per le prove).
+ * PayPal, due modi:
+ *  - con le chiavi: PAYPAL_CLIENT_ID e PAYPAL_CLIENT_SECRET (pulsanti PayPal sul sito);
+ *  - solo con l'email del conto: PAYPAL_EMAIL (il cliente paga su paypal.com e PayPal
+ *    avvisa il sito con una notifica, verificata prima di segnare l'ordine pagato).
+ *  Se ci sono le chiavi vince quel modo. PAYPAL_ENV: "live" per i soldi veri,
+ *  qualsiasi altro valore o vuoto = sandbox, per le prove.
  * Se mancano, quel metodo non compare al checkout.
  */
 
@@ -41,6 +45,17 @@ export function paypalReady(): boolean {
   return Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET);
 }
 
+/** Email del conto PayPal che riceve i pagamenti (modo senza chiavi). */
+export function paypalEmail(): string {
+  return (process.env.PAYPAL_EMAIL ?? "").trim().toLowerCase();
+}
+
+export function paypalMode(): "api" | "email" | null {
+  if (paypalReady()) return "api";
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(paypalEmail())) return "email";
+  return null;
+}
+
 export function paypalClientId(): string {
   return process.env.PAYPAL_CLIENT_ID ?? "";
 }
@@ -52,7 +67,7 @@ export function paypalLive(): boolean {
 /** Metodi che il cliente può scegliere adesso. Servono anche il database e il token del server. */
 export function availablePayments(): Record<PaymentMethod, boolean> {
   const server = Boolean(process.env.ADMIN_API_TOKEN);
-  return { paypal: server && paypalReady(), bonifico: server && bankDetails() !== null };
+  return { paypal: server && paypalMode() !== null, bonifico: server && bankDetails() !== null };
 }
 
 // ───────────── Link di pagamento ─────────────

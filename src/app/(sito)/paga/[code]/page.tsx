@@ -4,11 +4,12 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { site, stores } from "@/content/site";
 import { formatPrice } from "@/lib/format";
-import { bankDetails, checkPaySignature, formatIban, paypalClientId, paypalReady } from "@/lib/payments/config";
+import { bankDetails, checkPaySignature, formatIban, paypalClientId, paypalMode } from "@/lib/payments/config";
 import { getPaymentInfo, type PaymentInfo } from "@/lib/payments/orders";
 import { Sticker } from "@/components/Sticker";
 import { PayPalButtons } from "@/components/pay/PayPalButtons";
 import { CopyButton } from "@/components/pay/CopyButton";
+import { AutoRefresh } from "@/components/pay/AutoRefresh";
 
 // pagina sempre per richiesta (link firmato): niente shell statica da preparare
 export const instant = false;
@@ -104,7 +105,41 @@ async function PayContent({
     </>
   );
 
-  if (info.paymentMethod === "paypal" && paypalReady()) {
+  const mode = info.paymentMethod === "paypal" ? paypalMode() : null;
+
+  if (mode === "email" && query.pagato === "1") {
+    // tornato da PayPal: la conferma arriva di solito in pochi secondi
+    return (
+      <Message color="bg-carta" title="Quasi fatto">
+        <AutoRefresh />
+        Stiamo ricevendo la conferma di PayPal per l&apos;ordine <Code>{info.code}</Code>. Di solito ci vogliono pochi
+        secondi: questa pagina si aggiorna da sola. Ti arriva anche un&apos;email quando è tutto confermato.
+      </Message>
+    );
+  }
+
+  if (mode === "email") {
+    const go = `/api/paypal/vai?code=${encodeURIComponent(info.code)}&k=${k}`;
+    return (
+      <div className="card-pop bg-carta p-6">
+        {header}
+        <p className="mt-3">
+          Paga entro <strong>{deadline(info.expiresAt)}</strong>: dopo, l&apos;ordine si annulla da solo e le box tornano
+          disponibili.
+        </p>
+        <a href={go} className="btn-pop mt-6 flex w-full justify-center !bg-[#ffc439] !text-ink">
+          Paga con PayPal
+        </a>
+        <p className="mt-4 text-sm">
+          Ti portiamo su paypal.com con importo e codice dell&apos;ordine già pronti. Puoi pagare con il tuo conto PayPal o
+          con la carta, se PayPal te lo propone. Finito il pagamento torni qui. Problemi? Scrivici su{" "}
+          <a href={site.whatsapp.url} className="font-bold underline">WhatsApp</a>.
+        </p>
+      </div>
+    );
+  }
+
+  if (mode === "api") {
     return (
       <div className="card-pop bg-carta p-6">
         {header}
