@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
  * ignorano i fogli di stile) e una versione di solo testo.
  */
 
-export type EmailKind = "conferma" | "pronto_ritiro" | "spedito" | "annullato";
+export type EmailKind = "conferma" | "pagato" | "pronto_ritiro" | "spedito" | "annullato";
 
 export interface EmailOrder {
   id: string;
@@ -25,7 +25,17 @@ export interface EmailOrder {
   shipping: number;
   total: number;
   unpaid_hours: number;
+  /** minuti per pagare, secondo il metodo (PayPal 60, bonifico 72 ore) */
+  unpaid_minutes?: number;
+  payment_method?: "" | "paypal" | "bonifico" | "negozio";
+  shipping_method?: "" | "standard" | "express";
   items: { kind: "box" | "prodotto"; name: string; qty: number; price: number; size: string | null; fit: string | null }[];
+}
+
+/** Dati per il pagamento, calcolati dal server (link firmato e conto per il bonifico). */
+export interface PaymentExtras {
+  payUrl?: string;
+  bank?: { holder: string; bank: string; iban: string; bic: string } | null;
 }
 
 export interface RenderedEmail {
@@ -55,6 +65,20 @@ function shippingAddress(o: EmailOrder): string[] {
   return [o.name, o.address, cityLine, country].filter((l) => l.trim() !== "");
 }
 
+function shipMethod(o: EmailOrder) {
+  return o.shipping_method === "express" ? shipping.methods.express : shipping.methods.standard;
+}
+
+/** 60 -> "1 ora", 4320 -> "72 ore" */
+function timeToPay(o: EmailOrder): string {
+  const m = o.unpaid_minutes ?? o.unpaid_hours * 60;
+  if (m < 60) return `${m} minuti`;
+  const h = Math.round(m / 60);
+  return h === 1 ? "1 ora" : `${h} ore`;
+}
+
+const ibanGroups = (iban: string) => iban.replace(/(.{4})/g, "$1 ").trim();
+
 function itemLabel(i: EmailOrder["items"][number]): string {
   const name = i.kind === "box" ? `Box ${i.name}` : i.name;
   const extra = [i.size ? `taglia ${i.size}` : "", i.fit ? i.fit : ""].filter(Boolean).join(", ");
@@ -81,7 +105,7 @@ function itemsTable(o: EmailOrder): string {
   const rows = o.items.map((i) => row(`${i.qty} × ${esc(itemLabel(i))}`, formatPrice(i.qty * i.price)));
   const totals = [row("Subtotale", formatPrice(o.subtotal))];
   if (o.discount > 0) totals.push(row("Offerta 3 box", `− ${formatPrice(o.discount)}`));
-  if (o.fulfillment === "spedizione") totals.push(row("Spedizione", o.shipping > 0 ? formatPrice(o.shipping) : "gratis"));
+  if (o.fulfillment === "spedizione") totals.push(row(`Spedizione ${shipMethod(o).label}`, o.shipping > 0 ? formatPrice(o.shipping) : "gratis"));
   else totals.push(row("Ritiro in negozio", "gratis"));
   totals.push(row("Totale", formatPrice(o.total), true));
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border:3px solid ${C.ink};border-radius:14px;background:#ffffff">
@@ -117,7 +141,7 @@ Domande? Rispondi a questa email o scrivici su <a href="${site.whatsapp.url}" st
 function textItems(o: EmailOrder): string {
   const lines = o.items.map((i) => `- ${i.qty} × ${itemLabel(i)}: ${formatPrice(i.qty * i.price)}`);
   if (o.discount > 0) lines.push(`Offerta 3 box: − ${formatPrice(o.discount)}`);
-  lines.push(o.fulfillment === "spedizione" ? `Spedizione: ${o.shipping > 0 ? formatPrice(o.shipping) : "gratis"}` : "Ritiro in negozio: gratis");
+  lines.push(o.fulfillment === "spedizione" ? `Spedizione ${shipMethod(o).label}: ${o.shipping > 0 ? formatPrice(o.shipping) : "gratis"}` : "Ritiro in negozio: gratis");
   lines.push(`Totale: ${formatPrice(o.total)}`);
   return lines.join("\n");
 }
@@ -126,9 +150,9 @@ function textFooter(): string {
   return `Domande? Rispondi a questa email o scrivici su WhatsApp ${site.whatsapp.display}.\n${site.url}\n${site.name} · ${legal.company} · ${legal.address} · COE ${legal.coe}`;
 }
 
-// ───────────────────────── Le quattro email ─────────────────────────
+// ───────────────────────── Le email ─────────────────────────
 
-export function renderOrderEmail(kind: EmailKind, o: EmailOrder): RenderedEmail {
+export function renderOrderEmail(kind: EmailKind, o: EmailOrder, extra: PaymentExtras = {}): RenderedEmail {
   const hi = firstName(o.name) ? `Ciao ${firstName(o.name)},` : "Ciao,";
   const store = storeOf(o);
   const code = `<strong style="background:#ffffff;border:2px solid ${C.ink};border-radius:8px;padding:1px 6px;white-space:nowrap">${esc(o.code)}</strong>`;
@@ -136,8 +160,40 @@ export function renderOrderEmail(kind: EmailKind, o: EmailOrder): RenderedEmail 
   if (kind === "conferma") {
     const how = store
       ? box("Ritiro gratis", [`<strong>${esc(store.name)}</strong>`, esc(store.address), "Ti scriviamo quando è pronto: aspetta la nostra email prima di passare."])
-      : box("Spedizione", [...shippingAddress(o).map(esc), `Consegna in ${esc(shipping.days)} da quando parte: ti avvisiamo noi.`]);
-    const pay = `Per il pagamento ti contattiamo noi. Se non arriva entro ${o.unpaid_hours} ore, l'ordine si annulla da solo e i pezzi tornano disponibili.`;
+      : box(`Spedizione ${shipMethod(o).label}`, [...shippingAddress(o).map(esc), `Arriva in ${esc(shipMethod(o).time)} da quando parte: ti avvisiamo noi.`]);
+    const late = `Se il pagamento non arriva entro ${timeToPay(o)}, l'ordine si annulla da solo e i pezzi tornano disponibili.`;
+    let payHtml = p(esc(`Per il pagamento ti contattiamo noi. ${late}`));
+    let payText = `Per il pagamento ti contattiamo noi. ${late}`;
+    if (o.payment_method === "paypal" && extra.payUrl) {
+      payHtml =
+        p(esc(`Paga con PayPal (o con la carta) entro ${timeToPay(o)}: dopo, l'ordine si annulla da solo e i pezzi tornano disponibili.`)) +
+        `<p style="margin:0 0 18px"><a href="${esc(extra.payUrl)}" style="display:inline-block;background:${C.ink};color:${C.giallo};font-family:${FONT};font-weight:bold;font-size:16px;text-decoration:none;padding:12px 22px;border-radius:999px">Paga ora ${formatPrice(o.total)}</a></p>` +
+        p(esc("Se hai già pagato, ignora questo messaggio: ti arriva un'email quando il pagamento è registrato."));
+      payText = `Paga con PayPal entro ${timeToPay(o)}: ${extra.payUrl}
+Se non arriva, l'ordine si annulla da solo. Se hai già pagato, ignora questo messaggio.`;
+    } else if (o.payment_method === "bonifico" && extra.bank) {
+      const b = extra.bank;
+      const rows = [
+        `Intestatario: <strong>${esc(b.holder)}</strong>`,
+        b.bank ? `Banca: ${esc(b.bank)}` : "",
+        `IBAN: <strong>${esc(ibanGroups(b.iban))}</strong>`,
+        b.bic ? `BIC/SWIFT: ${esc(b.bic)}` : "",
+        `Importo: <strong>${formatPrice(o.total)}</strong>`,
+        `Causale: <strong>${esc(o.code)}</strong>`,
+      ].filter(Boolean);
+      payHtml =
+        box("Paga con bonifico", rows, C.giallo) +
+        p(esc(`Fai il bonifico entro ${timeToPay(o)} e metti il codice ${o.code} nella causale. ${late.replace(/^Se il pagamento non arriva entro [^,]+, /, "Altrimenti ")}`)) +
+        (extra.payUrl ? p(`I dati li ritrovi anche <a href="${esc(extra.payUrl)}" style="color:${C.ink};font-weight:bold">qui</a>.`) : "");
+      payText = `Paga con bonifico entro ${timeToPay(o)}:
+Intestatario: ${b.holder}
+${b.bank ? `Banca: ${b.bank}
+` : ""}IBAN: ${ibanGroups(b.iban)}
+${b.bic ? `BIC/SWIFT: ${b.bic}
+` : ""}Importo: ${formatPrice(o.total)}
+Causale: ${o.code}
+${late}`;
+    }
     return {
       subject: `Ordine ${o.code} ricevuto · ${site.shortName}`,
       html: layout(
@@ -146,12 +202,34 @@ export function renderOrderEmail(kind: EmailKind, o: EmailOrder): RenderedEmail 
         p(`${esc(hi)} abbiamo ricevuto il tuo ordine ${code}. Tieni questo codice: serve per qualsiasi domanda e per il ritiro.`) +
           itemsTable(o) +
           how +
-          p(esc(pay)),
+          payHtml,
         `Ordine ${o.code}: totale ${formatPrice(o.total)}.`,
       ),
       text: `${hi}\nabbiamo ricevuto il tuo ordine ${o.code}.\n\n${textItems(o)}\n\n${
-        store ? `Ritiro gratis da ${store.name}, ${store.address}. Ti scriviamo quando è pronto.` : `Spedizione a:\n${shippingAddress(o).join("\n")}\nConsegna in ${shipping.days}.`
-      }\n\n${pay}\n\n${textFooter()}`,
+        store ? `Ritiro gratis da ${store.name}, ${store.address}. Ti scriviamo quando è pronto.` : `Spedizione ${shipMethod(o).label} a:\n${shippingAddress(o).join("\n")}\nArriva in ${shipMethod(o).time}.`
+      }\n\n${payText}\n\n${textFooter()}`,
+    };
+  }
+
+  if (kind === "pagato") {
+    const next = store
+      ? `Prepariamo il tuo ordine: ti scriviamo quando è pronto da ${store.name}.`
+      : `Prepariamo il pacco: ti scriviamo quando parte. Con la ${shipMethod(o).label} arriva in ${shipMethod(o).time}.`;
+    return {
+      subject: `Pagamento ricevuto · ordine ${o.code}`,
+      html: layout(
+        "Pagato!",
+        C.giallo,
+        p(`${esc(hi)} abbiamo ricevuto il pagamento del tuo ordine ${code}.`) + p(esc(next)) + itemsTable(o),
+        `Pagamento dell'ordine ${o.code} ricevuto.`,
+      ),
+      text: `${hi}
+abbiamo ricevuto il pagamento del tuo ordine ${o.code}.
+${next}
+
+${textItems(o)}
+
+${textFooter()}`,
     };
   }
 
@@ -180,17 +258,17 @@ export function renderOrderEmail(kind: EmailKind, o: EmailOrder): RenderedEmail 
         "È partito!",
         C.azzurro,
         `<div style="background:${C.carta};border:3px solid ${C.ink};border-radius:14px;padding:14px 16px 2px;margin:0 0 16px">` +
-          p(`${esc(hi)} il tuo ordine ${code} è in viaggio. Arriva di solito in ${esc(shipping.days)}.`) +
+          p(`${esc(hi)} il tuo ordine ${code} è in viaggio. Con la ${esc(shipMethod(o).label)} arriva di solito in ${esc(shipMethod(o).time)}.`) +
           `</div>` +
           box("Indirizzo di consegna", shippingAddress(o).map(esc)) +
           itemsTable(o),
-        `L'ordine ${o.code} arriva in ${shipping.days}.`,
+        `L'ordine ${o.code} arriva in ${shipMethod(o).time}.`,
       ),
-      text: `${hi}\nil tuo ordine ${o.code} è in viaggio. Arriva di solito in ${shipping.days}.\n\nIndirizzo di consegna:\n${shippingAddress(o).join("\n")}\n\n${textItems(o)}\n\n${textFooter()}`,
+      text: `${hi}\nil tuo ordine ${o.code} è in viaggio. Con la ${shipMethod(o).label} arriva di solito in ${shipMethod(o).time}.\n\nIndirizzo di consegna:\n${shippingAddress(o).join("\n")}\n\n${textItems(o)}\n\n${textFooter()}`,
     };
   }
 
-  const why = `Succede quando il pagamento non arriva entro ${o.unpaid_hours} ore, oppure se ce l'hai chiesto tu. Se avevi già pagato, ti restituiamo l'importo: ti scriviamo noi. Se pensi che sia un errore, scrivici e lo sistemiamo.`;
+  const why = `Succede quando il pagamento non arriva entro ${timeToPay(o)}, oppure se ce l'hai chiesto tu. Se avevi già pagato, ti restituiamo l'importo: ti scriviamo noi. Se pensi che sia un errore, scrivici e lo sistemiamo.`;
   return {
     subject: `Ordine ${o.code} annullato`,
     html: layout(

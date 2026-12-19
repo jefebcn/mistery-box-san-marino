@@ -1,6 +1,7 @@
 import "server-only";
 import { site } from "@/content/site";
 import { db, isDbConfigured } from "@/lib/supabase";
+import { bankDetails, payPath } from "@/lib/payments/config";
 import { renderOrderEmail, type EmailKind, type EmailOrder } from "./templates";
 
 export type { EmailKind } from "./templates";
@@ -35,7 +36,10 @@ export async function sendOrderEmail(orderId: string, kind: EmailKind): Promise<
     if (!order) return; // già inviata, ordine al banco o senza email
     claimed = true;
 
-    const msg = renderOrderEmail(kind, order);
+    const msg = renderOrderEmail(kind, order, {
+      payUrl: `${site.url}${payPath(order.code)}`,
+      bank: order.payment_method === "bonifico" ? bankDetails() : null,
+    });
     const res = await fetch(`${RESEND_URL}/emails`, {
       method: "POST",
       headers: {
@@ -62,7 +66,7 @@ export async function sendOrderEmail(orderId: string, kind: EmailKind): Promise<
   }
 }
 
-/** Manda le email rimaste indietro: conferme perse e ordini annullati da soli dopo 48 ore. */
+/** Manda le email rimaste indietro: conferme perse e ordini annullati da soli perché non pagati. */
 export async function sendPendingEmails(): Promise<void> {
   if (!emailReady()) return;
   try {

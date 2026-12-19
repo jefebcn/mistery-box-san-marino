@@ -47,13 +47,17 @@ export default function TermsPage() {
         </p>
 
         <h2>5. Pagamento</h2>
-        <p>I metodi di pagamento accettati sono indicati nel checkout.</p>
+        <p>
+          Puoi pagare con PayPal (anche con carta, se PayPal lo propone) o con bonifico bancario. Con PayPal l&apos;ordine
+          è confermato appena il pagamento va a buon fine. Con il bonifico va pagato entro 72 ore, mettendo il codice
+          dell&apos;ordine nella causale: altrimenti l&apos;ordine si annulla e i pezzi tornano disponibili.
+        </p>
 
         <h2>6. Consegna e ritiro</h2>
         <p>
           Spediamo in Italia, San Marino e nell&apos;Unione Europea, di solito in {shipping.days}. In alternativa puoi
           ritirare gratis da {stores.map((s) => s.name).join(" o da ")}. Dettagli e costi in{" "}
-          <Link href="/spedizioni-e-resi">Spedizioni e resi</Link> (spedizione gratis da {formatPriceShort(shipping.freeOverCents)}).
+          <Link href="/spedizioni-e-resi">Spedizioni e resi</Link> (spedizione Standard gratis da {formatPriceShort(shipping.freeStandardOverCents)}).
         </p>
 
         <h2>7. Recesso, cambi e garanzia</h2>

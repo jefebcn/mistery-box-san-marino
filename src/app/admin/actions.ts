@@ -85,7 +85,7 @@ export async function setOrderStatus(orderId: string, status: OrderStatus): Prom
   try {
     await adminRpc<AdminOrder>("admin_set_order_status", { p_id: orderId, p_status: status });
     // email al cliente (solo ordini online con email; mai due volte la stessa)
-    if (status === "pronto_ritiro" || status === "spedito" || status === "annullato") {
+    if (status === "pagato" || status === "pronto_ritiro" || status === "spedito" || status === "annullato") {
       after(() => sendOrderEmail(orderId, status));
     }
     refreshAdmin();

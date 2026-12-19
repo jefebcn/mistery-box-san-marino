@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getCurrentDrop, previewDrop, previewQuery, resolveStatus } from "@/lib/data";
 import { CheckoutForm } from "@/components/cart/CheckoutForm";
+import { availablePayments } from "@/lib/payments/config";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -25,7 +26,8 @@ export default function CheckoutPage({ searchParams }: PageProps<"/checkout">) {
 async function CheckoutContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
   const [drop, params] = await Promise.all([getCurrentDrop(), searchParams]);
-  if (!drop) return <CheckoutForm tiers={[]} status="sold_out" />;
+  const payments = availablePayments();
+  if (!drop) return <CheckoutForm tiers={[]} status="sold_out" payments={payments} />;
   const { status, preview } = resolveStatus(drop, params);
-  return <CheckoutForm tiers={previewDrop(drop, preview).tiers} status={status} query={previewQuery(preview)} />;
+  return <CheckoutForm tiers={previewDrop(drop, preview).tiers} status={status} query={previewQuery(preview)} payments={payments} />;
 }

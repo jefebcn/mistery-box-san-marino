@@ -48,16 +48,22 @@ export const stores = [
 
 export type StoreId = (typeof stores)[number]["id"];
 
-/** Spedizioni: importi in centesimi di euro. */
+/**
+ * Spedizioni: importi in centesimi di euro. Stessi prezzi in Italia, San Marino e UE.
+ * I valori devono restare allineati alla riga 'shipping' di settings (migrazione 0009).
+ */
 export const shipping = {
-  zones: {
-    IT: { label: "Italia e San Marino", priceCents: 500 },
-    EU: { label: "Unione Europea", priceCents: 900 },
+  methods: {
+    standard: { label: "Standard", priceCents: 690, time: "72 ore" },
+    express: { label: "Express", priceCents: 890, time: "24/48 ore" },
   },
-  freeOverCents: 14000,
-  days: "2-7 giorni lavorativi",
+  /** sopra questa cifra (dopo lo sconto) la Standard è gratis; l'Express si paga sempre */
+  freeStandardOverCents: 14000,
+  days: "72 ore con la Standard, 24/48 ore con l'Express",
   pickupLabel: "Ritiro in negozio (gratis)",
 } as const;
+
+export type ShippingMethod = keyof typeof shipping.methods;
 
 /** Paesi in cui spediamo. IT/SM = zona Italia, il resto = zona UE. */
 export const countries: { code: string; name: string; zone: "IT" | "EU" }[] = [

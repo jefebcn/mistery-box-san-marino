@@ -114,7 +114,7 @@ function Info() {
     },
     {
       title: "Spedizione",
-      text: `Italia e San Marino ${formatPriceShort(shipping.zones.IT.priceCents)}, Unione Europea ${formatPriceShort(shipping.zones.EU.priceCents)}. Gratis da ${formatPriceShort(shipping.freeOverCents)}. Arriva in ${shipping.days}.`,
+      text: `Standard ${formatPriceShort(shipping.methods.standard.priceCents)} (72 ore) o Express ${formatPriceShort(shipping.methods.express.priceCents)} (24/48 ore), in Italia, San Marino e UE. Standard gratis da ${formatPriceShort(shipping.freeStandardOverCents)}.`,
       href: "/spedizioni-e-resi",
       cta: "Spedizioni e resi",
     },

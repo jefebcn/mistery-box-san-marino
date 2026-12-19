@@ -7,11 +7,12 @@ import { sendOrderEmail, sendPendingEmails } from "@/lib/email/send";
 import { db, isDbConfigured } from "@/lib/supabase";
 import { shippingZone } from "@/lib/pricing";
 import { getShopProductsByIds } from "@/lib/shop/catalog";
+import { availablePayments, payPath, type PaymentMethod } from "@/lib/payments/config";
 
 export type CheckoutState =
   | null
   | { ok: false; message: string; field?: string }
-  | { ok: true; code: string; totalCents: number; fulfillment: string; email: string };
+  | { ok: true; code: string; totalCents: number; fulfillment: string; email: string; payUrl: string | null };
 
 const ERRORS: Record<string, string> = {
   CARRELLO_VUOTO: "Il carrello è vuoto.",
@@ -29,6 +30,8 @@ const ERRORS: Record<string, string> = {
   NEGOZIO_SOLO_BOX: "In negozio si vendono solo le box da qui.",
   TROPPI_ORDINI: "Troppi ordini in poco tempo da questa connessione. Riprova tra qualche minuto.",
   TROPPI_ORDINI_APERTI: "Con questa email hai già 2 ordini da pagare: completa quelli prima, o scrivici.",
+  SPEDIZIONE_NON_VALIDA: "Scegli la spedizione Standard o Express.",
+  PAGAMENTO_NON_VALIDO: "Scegli come pagare: PayPal o bonifico.",
 };
 
 type RawItem = { kind?: string; tierId?: string; productId?: string; qty?: number; size?: string | null; fit?: string | null };
@@ -85,6 +88,8 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
   const email = str(form, "email").toLowerCase();
   const phone = str(form, "phone", 40);
   const country = str(form, "country", 2).toUpperCase();
+  const shippingMethod = str(form, "shipping_method", 10);
+  const payment = str(form, "payment_method", 10);
 
   if (!name) return { ok: false, message: "Come ti chiami?", field: "name" };
   if (!EMAIL_RE.test(email)) return { ok: false, message: "Ricontrolla l'email: ti mandiamo lì la conferma.", field: "email" };
@@ -96,6 +101,15 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
       if (!str(form, k)) return { ok: false, message: `Manca ${label}.`, field: k };
     }
     if (!shippingZone(country)) return { ok: false, message: ERRORS.PAESE_NON_SERVITO, field: "country" };
+    if (shippingMethod !== "standard" && shippingMethod !== "express") {
+      return { ok: false, message: ERRORS.SPEDIZIONE_NON_VALIDA, field: "shipping_method" };
+    }
+  }
+  // se c'è almeno un metodo attivo, il cliente ne deve scegliere uno tra quelli attivi
+  const methods = availablePayments();
+  const anyMethod = methods.paypal || methods.bonifico;
+  if (anyMethod && !methods[payment as PaymentMethod]) {
+    return { ok: false, message: ERRORS.PAGAMENTO_NON_VALIDO, field: "payment_method" };
   }
   // trappola per bot: il campo è nascosto, una persona non lo compila
   if (str(form, "sito_web")) {
@@ -140,6 +154,8 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
       city: str(form, "city", 100),
       province: str(form, "province", 60),
       country: fulfillment === "spedizione" ? country : "",
+      shipping_method: fulfillment === "spedizione" ? shippingMethod : "",
+      payment_method: anyMethod ? payment : "",
       notes: str(form, "notes", 500),
       items,
     },
@@ -163,7 +179,14 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
     await sendOrderEmail(result.id, "conferma");
     await sendPendingEmails();
   });
-  return { ok: true, code: result.code, totalCents: result.total, fulfillment, email };
+  return {
+    ok: true,
+    code: result.code,
+    totalCents: result.total,
+    fulfillment,
+    email,
+    payUrl: anyMethod ? payPath(result.code) : null,
+  };
 }
 
 /**

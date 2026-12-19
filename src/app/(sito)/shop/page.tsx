@@ -29,9 +29,9 @@ export default async function ShopPage() {
         Qui niente sorprese: vedi quello che compri. Occhiali e streetwear dal Titano, nello stesso carrello delle box.
       </p>
       <ul className="mt-5 flex flex-wrap gap-2 text-sm font-bold">
-        <li className="rounded-full border-4 border-ink bg-white px-4 py-2">Spedizione gratis da {formatPriceShort(shipping.freeOverCents)}</li>
+        <li className="rounded-full border-4 border-ink bg-white px-4 py-2">Spedizione gratis da {formatPriceShort(shipping.freeStandardOverCents)}</li>
         <li className="rounded-full border-4 border-ink bg-white px-4 py-2">Ritiro gratis in negozio</li>
-        <li className="rounded-full border-4 border-ink bg-white px-4 py-2">{shipping.days}</li>
+        <li className="rounded-full border-4 border-ink bg-white px-4 py-2">Express in 24/48 ore</li>
       </ul>
 
       <section aria-labelledby="categorie" className="mt-10">

@@ -27,6 +27,13 @@ export const fulfillmentLabels: Record<OrderFulfillment, string> = {
   banco_mik: "Banco Mik Store",
 };
 
+export const paymentLabels: Record<string, string> = {
+  "": "Da concordare",
+  paypal: "PayPal",
+  bonifico: "Bonifico",
+  negozio: "In negozio",
+};
+
 /** Prossimi passi possibili per un ordine, in ordine di frequenza. */
 export function nextStatuses(status: OrderStatus, fulfillment: OrderFulfillment): OrderStatus[] {
   if (status === "annullato") return [];

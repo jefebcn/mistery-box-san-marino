@@ -6,7 +6,7 @@ import { ContentShell, DraftNotice, PageHeader, Prose } from "@/components/Conte
 
 export const metadata: Metadata = {
   title: "Spedizioni e resi",
-  description: `Spedizione in Italia, San Marino e UE da ${formatPriceShort(shipping.zones.IT.priceCents)}, gratis da ${formatPriceShort(shipping.freeOverCents)}. Ritiro gratuito in negozio. Cambi e resi in 14 giorni.`,
+  description: `Spedizione in Italia, San Marino e UE: Standard ${formatPriceShort(shipping.methods.standard.priceCents)} (72 ore) o Express ${formatPriceShort(shipping.methods.express.priceCents)} (24/48 ore). Standard gratis da ${formatPriceShort(shipping.freeStandardOverCents)}. Ritiro gratuito in negozio. Resi online in 14 giorni.`,
   alternates: { canonical: "/spedizioni-e-resi" },
 };
 
@@ -19,20 +19,20 @@ export default function ShippingPage() {
         <h2>Quanto costa</h2>
         <table>
           <thead>
-            <tr><th>Dove</th><th>Costo</th></tr>
+            <tr><th>Come</th><th>Tempi</th><th>Costo</th></tr>
           </thead>
           <tbody>
-            <tr><td>{shipping.zones.IT.label}</td><td>{formatPriceShort(shipping.zones.IT.priceCents)}</td></tr>
-            <tr><td>{shipping.zones.EU.label}</td><td>{formatPriceShort(shipping.zones.EU.priceCents)}</td></tr>
-            <tr><td>Ordini da {formatPriceShort(shipping.freeOverCents)} in su (dopo lo sconto)</td><td>Gratis</td></tr>
-            <tr><td>Ritiro da {stores.map((s) => s.name).join(" o ")}</td><td>Gratis</td></tr>
+            <tr><td>Standard</td><td>{shipping.methods.standard.time}</td><td>{formatPriceShort(shipping.methods.standard.priceCents)}</td></tr>
+            <tr><td>Express</td><td>{shipping.methods.express.time}</td><td>{formatPriceShort(shipping.methods.express.priceCents)}</td></tr>
+            <tr><td>Standard, ordini da {formatPriceShort(shipping.freeStandardOverCents)} in su (dopo lo sconto)</td><td>{shipping.methods.standard.time}</td><td>Gratis</td></tr>
+            <tr><td>Ritiro da {stores.map((s) => s.name).join(" o ")}</td><td>Ti avvisiamo noi</td><td>Gratis</td></tr>
           </tbody>
         </table>
-        <p>Per ora non spediamo fuori dall&apos;Unione Europea.</p>
+        <p>Gli stessi prezzi valgono in Italia, San Marino e nel resto dell&apos;Unione Europea. Per ora non spediamo fuori dall&apos;UE.</p>
 
         <h2>Tempi</h2>
         <p>
-          La box parte dopo la conferma dell&apos;ordine e arriva di solito in {shipping.days}. Nei giorni del drop, con
+          La box parte quando l&apos;ordine è pagato e arriva di solito in {shipping.days}. Nei giorni del drop, con
           tanti ordini insieme, può servire un giorno in più: ti avvisiamo noi.
         </p>
 

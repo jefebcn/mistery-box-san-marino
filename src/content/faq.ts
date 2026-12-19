@@ -56,16 +56,20 @@ export const faq: { group: string; color: "giallo" | "rosa" | "azzurro" | "carta
     ],
   },
   {
-    group: "Spedizione e ritiro",
+    group: "Pagamento, spedizione e ritiro",
     color: "azzurro",
     items: [
       {
+        q: "Come posso pagare?",
+        a: "Con PayPal, anche con carta se PayPal te lo propone, oppure con bonifico bancario. Con PayPal l'ordine è confermato subito. Il bonifico va fatto entro 72 ore con il codice dell'ordine nella causale: i dati del conto li trovi dopo l'ordine e nell'email di conferma.",
+      },
+      {
         q: "Quanto costa la spedizione?",
-        a: `Italia e San Marino ${formatPriceShort(shipping.zones.IT.priceCents)}, resto dell'Unione Europea ${formatPriceShort(shipping.zones.EU.priceCents)}. Gratis sopra ${formatPriceShort(shipping.freeOverCents)}. Il ritiro in negozio è sempre gratis.`,
+        a: `Standard ${formatPriceShort(shipping.methods.standard.priceCents)}, Express ${formatPriceShort(shipping.methods.express.priceCents)}: stessi prezzi in Italia, San Marino e nel resto dell'Unione Europea. La Standard è gratis sopra ${formatPriceShort(shipping.freeStandardOverCents)}. Il ritiro in negozio è sempre gratis.`,
       },
       {
         q: "Quanto ci mette ad arrivare?",
-        a: `Di solito ${shipping.days} dalla conferma dell'ordine.`,
+        a: `Con la Standard di solito 72 ore, con l'Express 24/48 ore, da quando l'ordine è pagato e parte.`,
       },
       {
         q: "Spedite fuori dall'Unione Europea?",

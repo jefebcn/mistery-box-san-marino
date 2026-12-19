@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useId, useState } from "react";
 import { placeOrder, type CheckoutState } from "@/app/(sito)/checkout/actions";
-import { countries, shipping, stores } from "@/content/site";
+import { countries, shipping, stores, type ShippingMethod } from "@/content/site";
 import { computeTotals, type Fulfillment } from "@/lib/pricing";
 import { formatPrice, formatPriceShort } from "@/lib/format";
 import type { DropStatus, Tier } from "@/lib/types";
@@ -12,22 +13,53 @@ import { isProduct } from "./CartProvider";
 import { LineTitle } from "./CartView";
 import { totalsInput, useValidatedCart } from "./useValidatedCart";
 
-export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; status: DropStatus; query?: string }) {
+export type CheckoutPayments = { paypal: boolean; bonifico: boolean };
+
+export function CheckoutForm({
+  tiers,
+  status,
+  query = "",
+  payments = { paypal: false, bonifico: false },
+}: {
+  tiers: Tier[];
+  status: DropStatus;
+  query?: string;
+  payments?: CheckoutPayments;
+}) {
   const { valid, lines, ready, hasProblems, hasBoxes, checking, clear } = useValidatedCart(tiers);
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, null);
   const [fulfillment, setFulfillment] = useState<Fulfillment>("spedizione");
   const [country, setCountry] = useState("IT");
+  const [shipMethod, setShipMethod] = useState<ShippingMethod>("standard");
+  const [payment, setPayment] = useState<"paypal" | "bonifico" | "">(payments.paypal ? "paypal" : payments.bonifico ? "bonifico" : "");
+  const anyPayment = payments.paypal || payments.bonifico;
+  const router = useRouter();
   const uid = useId();
 
   useEffect(() => {
-    if (state?.ok) clear();
-  }, [state, clear]);
+    if (!state?.ok) return;
+    clear();
+    if (state.payUrl) router.replace(state.payUrl);
+  }, [state, clear, router]);
 
   useEffect(() => {
     if (state && !state.ok && state.field) {
       document.getElementById(`${uid}-${state.field}`)?.focus();
     }
   }, [state, uid]);
+
+  if (state?.ok && state.payUrl) {
+    return (
+      <div className="card-pop bg-giallo p-6 text-center" aria-live="polite">
+        <h2 className="title-outline text-5xl">Ordine preso!</h2>
+        <p className="mt-3 text-lg">
+          Codice <strong className="rounded-lg border-4 border-ink bg-white px-2">{state.code}</strong>
+        </p>
+        <p className="mt-3">Ti porto al pagamento…</p>
+        <a href={state.payUrl} className="btn-pop mt-6 !bg-ink !text-giallo">Vai al pagamento</a>
+      </div>
+    );
+  }
 
   if (state?.ok) {
     const pickup = stores.find((s) => state.fulfillment === `ritiro_${s.id}`);
@@ -72,7 +104,7 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
     );
   }
 
-  const totals = computeTotals(totalsInput(valid), fulfillment, country);
+  const totals = computeTotals(totalsInput(valid), fulfillment, country, shipMethod);
   const itemsJson = JSON.stringify(
     valid.map((l) =>
       isProduct(l)
@@ -99,6 +131,8 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
     <form onSubmit={onSubmit} className="grid gap-8 md:grid-cols-[1fr_22rem] md:items-start" noValidate>
       <input type="hidden" name="items" value={itemsJson} />
       <input type="hidden" name="fulfillment" value={fulfillment} />
+      <input type="hidden" name="shipping_method" value={shipMethod} />
+      <input type="hidden" name="payment_method" value={payment} />
       {/* trappola per bot: invisibile alle persone, i bot spesso la compilano */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -129,7 +163,7 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
               onChange={() => setFulfillment("spedizione")}
               name={`${uid}-ful`}
               title="Spedizione a casa"
-              text={`Italia e San Marino ${formatPriceShort(shipping.zones.IT.priceCents)}, UE ${formatPriceShort(shipping.zones.EU.priceCents)}. Gratis da ${formatPriceShort(shipping.freeOverCents)}. ${shipping.days}.`}
+              text={`Standard ${formatPriceShort(shipping.methods.standard.priceCents)} o Express ${formatPriceShort(shipping.methods.express.priceCents)}, in Italia, San Marino e UE. Standard gratis da ${formatPriceShort(shipping.freeStandardOverCents)}.`}
             />
             {stores.map((s) => (
               <Option
@@ -142,6 +176,24 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
               />
             ))}
           </div>
+
+          {fulfillment === "spedizione" && (
+            <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Tipo di spedizione" id={`${uid}-shipping_method`} tabIndex={-1}>
+              {(["standard", "express"] as const).map((m) => {
+                const free = m === "standard" && totals.missingForFree === 0;
+                return (
+                  <Option
+                    key={m}
+                    checked={shipMethod === m}
+                    onChange={() => setShipMethod(m)}
+                    name={`${uid}-ship`}
+                    title={`${shipping.methods[m].label} · ${free ? "gratis" : formatPriceShort(shipping.methods[m].priceCents)}`}
+                    text={`Arriva in ${shipping.methods[m].time}.`}
+                  />
+                );
+              })}
+            </div>
+          )}
 
           {fulfillment === "spedizione" && (
             <div className="mt-5 grid gap-4 sm:grid-cols-6">
@@ -171,6 +223,31 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
             <textarea {...field("notes")} rows={2} className="input-pop" placeholder="Citofono, orari, dediche…" />
           </Field>
         </Section>
+
+        {anyPayment && (
+          <Section n={3} title="Come paghi">
+            <div className="grid gap-3" role="radiogroup" aria-label="Metodo di pagamento" id={`${uid}-payment_method`} tabIndex={-1}>
+              {payments.paypal && (
+                <Option
+                  checked={payment === "paypal"}
+                  onChange={() => setPayment("paypal")}
+                  name={`${uid}-pay`}
+                  title="PayPal o carta"
+                  text="Paghi subito, dopo la conferma dell'ordine. Puoi usare il conto PayPal o la carta, se PayPal te lo propone."
+                />
+              )}
+              {payments.bonifico && (
+                <Option
+                  checked={payment === "bonifico"}
+                  onChange={() => setPayment("bonifico")}
+                  name={`${uid}-pay`}
+                  title="Bonifico"
+                  text="Ti diamo i dati del conto dopo la conferma. Va pagato entro 72 ore, poi l'ordine si annulla. Parte quando il bonifico arriva."
+                />
+              )}
+            </div>
+          </Section>
+        )}
       </div>
 
       <aside aria-labelledby={`${uid}-summary`} className="card-pop bg-giallo p-5 md:sticky md:top-28">
@@ -190,7 +267,7 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
           {totals.discount > 0 && <Row label="Offerta 3 box" value={`-${formatPrice(totals.discount)}`} />}
           {totals.productSubtotal > 0 && <Row label="Shop" value={formatPrice(totals.productSubtotal)} />}
           <Row
-            label={fulfillment === "spedizione" ? "Spedizione" : "Ritiro in negozio"}
+            label={fulfillment === "spedizione" ? `Spedizione ${shipping.methods[shipMethod].label}` : "Ritiro in negozio"}
             value={totals.shipping === 0 ? "Gratis" : formatPrice(totals.shipping)}
           />
         </dl>
@@ -219,9 +296,15 @@ export function CheckoutForm({ tiers, status, query = "" }: { tiers: Tier[]; sta
         )}
 
         <button type="submit" disabled={pending} className="btn-pop mt-5 w-full !bg-ink !text-giallo">
-          {pending ? "Un attimo…" : "Conferma ordine"}
+          {pending ? "Un attimo…" : payment === "paypal" ? "Conferma e paga" : "Conferma ordine"}
         </button>
-        <p className="mt-3 text-center text-xs">Il pagamento online arriva a breve.</p>
+        <p className="mt-3 text-center text-xs">
+          {payment === "paypal"
+            ? "Dopo la conferma si apre il pagamento PayPal."
+            : payment === "bonifico"
+              ? "Dopo la conferma ti mostriamo i dati per il bonifico."
+              : "Per il pagamento ti contattiamo noi."}
+        </p>
       </aside>
     </form>
   );

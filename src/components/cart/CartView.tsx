@@ -37,7 +37,7 @@ export function CartView({ tiers, status, query = "" }: { tiers: Tier[]; status:
   const totals = computeTotals(totalsInput(valid));
   const boxBlocked = hasBoxes && status !== "aperto";
   const canCheckout = valid.length > 0 && !hasProblems && !checking && !boxBlocked;
-  const freePercent = Math.min(100, ((totals.subtotal - totals.discount) / shipping.freeOverCents) * 100);
+  const freePercent = Math.min(100, ((totals.subtotal - totals.discount) / shipping.freeStandardOverCents) * 100);
   const boxCount = valid.filter((l) => !isProduct(l)).reduce((n, l) => n + l.qty, 0);
   const productCount = valid.filter(isProduct).reduce((n, l) => n + l.qty, 0);
 
@@ -85,15 +85,15 @@ export function CartView({ tiers, status, query = "" }: { tiers: Tier[]; status:
 
         <div className="mt-4 rounded-2xl border-4 border-ink bg-white p-3 text-sm">
           {totals.missingForFree > 0 ? (
-            <p className="font-bold">Ti mancano {formatPrice(totals.missingForFree)} alla spedizione gratis.</p>
+            <p className="font-bold">Ti mancano {formatPrice(totals.missingForFree)} alla spedizione Standard gratis.</p>
           ) : (
-            <p className="font-bold">Spedizione gratis sbloccata.</p>
+            <p className="font-bold">Spedizione Standard gratis sbloccata.</p>
           )}
           <div className="mt-2 h-4 overflow-hidden rounded-full border-[3px] border-ink bg-crema" role="presentation">
             <div className="h-full bg-rosa" style={{ width: `${Math.max(4, freePercent)}%` }} />
           </div>
           <p className="mt-2">
-            Italia {formatPriceShort(shipping.zones.IT.priceCents)} · UE {formatPriceShort(shipping.zones.EU.priceCents)} · ritiro in negozio gratis
+            Standard {formatPriceShort(shipping.methods.standard.priceCents)} · Express {formatPriceShort(shipping.methods.express.priceCents)} · ritiro in negozio gratis
           </p>
         </div>
 

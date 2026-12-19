@@ -1,9 +1,9 @@
-import { countries, shipping } from "@/content/site";
+import { countries, shipping, type ShippingMethod } from "@/content/site";
 
 /**
  * Calcolo dei totali mostrato nel carrello e nel checkout.
  * Il totale vero dell'ordine lo ricalcola il database con le stesse regole
- * (offerta 3 box sul livello, spedizione in settings), quindi qui serve solo
+ * (offerta 3 box sul livello, spedizione Standard o Express in settings), quindi qui serve solo
  * per far vedere i numeri al cliente.
  */
 export type Fulfillment = "spedizione" | "ritiro_pepitos" | "ritiro_mik";
@@ -21,7 +21,7 @@ export interface Totals {
   /** false se è spedizione ma il paese non è ancora scelto */
   shippingKnown: boolean;
   total: number;
-  /** quanto manca alla spedizione gratis (0 se già gratis) */
+  /** quanto manca alla Standard gratis (0 se già gratis) */
   missingForFree: number;
 }
 
@@ -48,6 +48,7 @@ export function computeTotals(
   lines: TotalsLine[],
   fulfillment: Fulfillment | null = null,
   country = "",
+  method: ShippingMethod = "standard",
 ): Totals {
   const boxes = lines.filter((l) => l.kind !== "prodotto");
   const qty = lines.reduce((n, l) => n + l.qty, 0);
@@ -66,15 +67,16 @@ export function computeTotals(
   let discount = 0;
   for (const g of byTier.values()) discount += g.priceCents * g.qty - boxesPrice(g.priceCents, g.price3Cents, g.qty);
   const afterDiscount = subtotal - discount;
-  const free = afterDiscount >= shipping.freeOverCents;
+  const free = afterDiscount >= shipping.freeStandardOverCents;
 
   let ship = 0;
   let shippingKnown = true;
   const isPickup = fulfillment === "ritiro_pepitos" || fulfillment === "ritiro_mik";
-  if (!isPickup && !free) {
-    const zone = shippingZone(country);
-    if (zone) ship = shipping.zones[zone].priceCents;
-    else shippingKnown = false;
+  if (!isPickup) {
+    if (fulfillment === "spedizione" && !shippingZone(country)) shippingKnown = false;
+    // la Standard sopra la soglia è gratis, l'Express si paga sempre
+    else if (method === "express") ship = shipping.methods.express.priceCents;
+    else if (!free) ship = shipping.methods.standard.priceCents;
   }
 
   return {
@@ -87,6 +89,6 @@ export function computeTotals(
     shipping: ship,
     shippingKnown,
     total: afterDiscount + ship,
-    missingForFree: free ? 0 : shipping.freeOverCents - afterDiscount,
+    missingForFree: free ? 0 : shipping.freeStandardOverCents - afterDiscount,
   };
 }

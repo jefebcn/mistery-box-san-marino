@@ -91,8 +91,8 @@ async function Product({ params }: { params: Promise<{ slug: string }> }) {
 
           <ul className="mt-8 space-y-3 rounded-3xl border-4 border-ink bg-carta p-5">
             <li>
-              <strong>Spedizione</strong> in {shipping.days}: Italia e San Marino {formatPriceShort(shipping.zones.IT.priceCents)}, UE{" "}
-              {formatPriceShort(shipping.zones.EU.priceCents)}. Gratis da {formatPriceShort(shipping.freeOverCents)}.
+              <strong>Spedizione</strong> Standard {formatPriceShort(shipping.methods.standard.priceCents)} (72 ore) o Express{" "}
+              {formatPriceShort(shipping.methods.express.priceCents)} (24/48 ore). Standard gratis da {formatPriceShort(shipping.freeStandardOverCents)}.
             </li>
             <li><strong>Ritiro in negozio</strong> a San Marino, gratis: lo scegli al checkout.</li>
             <li>

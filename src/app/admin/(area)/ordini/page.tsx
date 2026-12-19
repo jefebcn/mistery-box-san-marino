@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/session";
 import { AdminError, adminReady, adminRpc } from "@/lib/admin/api";
 import type { AdminOrder } from "@/lib/admin/types";
-import { fulfillmentLabels, orderViews, statusColors, statusLabels } from "@/lib/admin/labels";
+import { fulfillmentLabels, orderViews, paymentLabels, statusColors, statusLabels } from "@/lib/admin/labels";
 import { formatPrice } from "@/lib/format";
 import { countries, site } from "@/content/site";
 import { AdminTitle, ErrorBox, NotReady } from "@/components/admin/ui";
@@ -101,6 +101,8 @@ export default async function OrdiniPage(props: PageProps<"/admin/ordini">) {
             </div>
             <p className="mt-1 font-bold">
               {fulfillmentLabels[o.fulfillment]}
+              {o.fulfillment === "spedizione" && o.shippingMethod === "express" ? " Express" : ""}
+              {o.channel === "online" ? ` · ${paymentLabels[o.paymentMethod ?? ""] ?? ""}` : ""}
               {o.name ? ` · ${o.name}` : ""}
             </p>
             <p className="mt-1">
@@ -127,8 +129,9 @@ export default async function OrdiniPage(props: PageProps<"/admin/ordini">) {
                 <dl className="space-y-0.5">
                   <div className="flex justify-between"><dt>Subtotale</dt><dd>{formatPrice(o.subtotalCents)}</dd></div>
                   {o.discountCents > 0 && <div className="flex justify-between"><dt>Sconto</dt><dd>−{formatPrice(o.discountCents)}</dd></div>}
-                  {o.fulfillment === "spedizione" && <div className="flex justify-between"><dt>Spedizione</dt><dd>{o.shippingCents ? formatPrice(o.shippingCents) : "Gratis"}</dd></div>}
+                  {o.fulfillment === "spedizione" && <div className="flex justify-between"><dt>Spedizione {o.shippingMethod === "express" ? "Express" : "Standard"}</dt><dd>{o.shippingCents ? formatPrice(o.shippingCents) : "Gratis"}</dd></div>}
                   <div className="flex justify-between font-bold"><dt>Totale</dt><dd>{formatPrice(o.totalCents)}</dd></div>
+                  {o.paidAt && <div className="flex justify-between"><dt>Pagato il</dt><dd>{dateFmt.format(new Date(o.paidAt))}</dd></div>}
                 </dl>
               </div>
             </details>

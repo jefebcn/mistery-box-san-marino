@@ -132,7 +132,7 @@ async function Tiers() {
             </li>
           ))}
         <li className="rounded-full border-4 border-ink bg-white px-4 py-2">
-          Spedizione gratis da {formatPriceShort(shipping.freeOverCents)}
+          Spedizione gratis da {formatPriceShort(shipping.freeStandardOverCents)}
         </li>
         <li className="rounded-full border-4 border-ink bg-white px-4 py-2">Ritiro gratis in negozio</li>
       </ul>

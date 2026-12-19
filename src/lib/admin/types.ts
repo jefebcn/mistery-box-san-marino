@@ -23,6 +23,9 @@ export interface AdminOrder {
   discountCents: number;
   shippingCents: number;
   totalCents: number;
+  shippingMethod?: "" | "standard" | "express";
+  paymentMethod?: "" | "paypal" | "bonifico" | "negozio";
+  paidAt?: string | null;
   createdAt: string;
   items: { kind?: "box" | "prodotto"; tierName: string; qty: number; unitPriceCents: number; size: string | null; fit: string | null; productRef?: string | null }[];
 }
