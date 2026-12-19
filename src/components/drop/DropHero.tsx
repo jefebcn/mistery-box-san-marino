@@ -8,7 +8,6 @@ import { Sticker } from "@/components/Sticker";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { Countdown } from "./Countdown";
 import heroTelefono from "../../../public/foto/hero-telefono.jpg";
-import heroComputer from "../../../public/foto/hero-computer.jpg";
 
 /**
  * Il drop attuale in grande, in uno dei tre stati.
@@ -164,25 +163,29 @@ export function DropHeroSkeleton() {
 }
 
 /*
- * Hero con le foto della "claw machine" (fondo crema, gancio che solleva una box).
- * Telefono: foto verticale in cima al riquadro, titolo nello spazio vuoto al centro.
- * Tablet: foto larga in cima, titolo nella metà sinistra vuota.
- * Computer: foto larga dietro a tutto il riquadro, testo nella metà sinistra.
- * Sono immagini d'atmosfera: non mostrano il contenuto reale delle box.
+ * Hero con la foto della "claw machine" (fondo crema, gancio che solleva una box).
+ * Telefono e tablet: foto in cima al riquadro, titolo nello spazio vuoto al centro.
+ * Computer: la stessa foto a destra, sfumata nel fondo; il testo sta a sinistra.
+ * È un'immagine d'atmosfera: non mostra il contenuto reale delle box.
  */
 const heroCard = "!bg-[#e8e2d5]";
 const heroGrid = "lg:grid lg:min-h-[min(34rem,calc(100svh-14rem))] lg:grid-cols-[minmax(0,29rem)_1fr] lg:items-center";
 const heroTitle =
-  "title-outline mt-1 whitespace-nowrap text-[clamp(2rem,10.5vw,3.4rem)] md:max-w-[7ch] md:whitespace-normal md:text-[4.25rem] lg:mt-2 lg:text-[min(6rem,6.5vw,11vh)]";
+  "title-outline mt-1 whitespace-nowrap text-[clamp(2rem,10.5vw,3.4rem)] lg:mt-2 lg:max-w-[7ch] lg:whitespace-normal lg:text-[min(6rem,6.5vw,11vh)]";
+const alt = "Un gancio da luna park solleva una Mistery Box nera sopra una pila di box";
 
 function HeroPhoto({ children }: { children: React.ReactNode }) {
-  const alt = "Un gancio da luna park solleva una Mistery Box nera sopra una pila di box";
   return (
-    <div className="relative -mx-4 mt-3 md:-mx-8 lg:mx-0 lg:mt-0">
-      {/* le immagini nascoste non si scaricano (lazy), quindi ne arriva solo una */}
-      <Image src={heroTelefono} alt={alt} fetchPriority="high" placeholder="blur" sizes="100vw" className="h-auto w-full md:hidden" />
-      <Image src={heroComputer} alt={alt} fetchPriority="high" placeholder="blur" sizes="768px" className="hidden h-auto w-full md:block lg:hidden" />
-      <div className="absolute inset-x-0 bottom-[34%] top-[46%] flex flex-col items-center justify-center px-4 text-center md:inset-y-0 md:left-0 md:right-auto md:w-1/2 md:items-start md:pl-8 md:text-left lg:static lg:w-auto lg:p-0">
+    <div className="relative -mx-4 mt-3 md:mx-auto md:max-w-md lg:mx-0 lg:mt-0 lg:max-w-none">
+      <Image
+        src={heroTelefono}
+        alt={alt}
+        fetchPriority="high"
+        placeholder="blur"
+        sizes="(min-width: 768px) 448px, 100vw"
+        className="h-auto w-full md:[mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)] lg:hidden"
+      />
+      <div className="absolute inset-x-0 bottom-[34%] top-[46%] flex flex-col items-center justify-center px-4 text-center lg:static lg:items-start lg:p-0 lg:text-left">
         {children}
       </div>
     </div>
@@ -191,19 +194,10 @@ function HeroPhoto({ children }: { children: React.ReactNode }) {
 
 function DesktopBackdrop() {
   return (
-    <>
-      <Image
-        src={heroComputer}
-        alt=""
-        fill
-        fetchPriority="high"
-        placeholder="blur"
-        sizes="(min-width: 1024px) 1152px, 1px"
-        className="hidden object-cover object-right-bottom lg:block"
-      />
-      {/* la metà sinistra resta uniforme, così il testo si legge sempre */}
-      <div className="absolute inset-y-0 left-0 hidden w-[58%] bg-gradient-to-r from-[#e8e2d5] from-60% to-transparent lg:block" />
-    </>
+    <div className="absolute inset-y-0 right-0 hidden w-[46%] [mask-image:linear-gradient(to_right,transparent,#000_22%)] lg:block">
+      {/* sotto il computer è nascosta e non si scarica (lazy) */}
+      <Image src={heroTelefono} alt="" fill fetchPriority="high" placeholder="blur" sizes="(min-width: 1024px) 560px, 1px" className="object-cover" />
+    </div>
   );
 }
 
