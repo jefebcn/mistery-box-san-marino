@@ -56,7 +56,7 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
                 <h1 id="drop-title" className={heroTitle}>Manca poco</h1>
               </HeroPhoto>
               <div className="mt-4 rounded-2xl border-4 border-ink bg-ink px-2 py-3 md:px-6 lg:mt-5">
-                <Countdown target={drop.opensAt} />
+                <Countdown target={drop.opensAt} compact />
               </div>
               <p className="mt-4 font-bold md:text-lg lg:text-xl">
                 {capitalize(formatDropDay(drop.opensAt))} · ore {formatDropTime(drop.opensAt)}
@@ -101,7 +101,7 @@ export async function DropHero({ searchParams }: { searchParams: Promise<Record<
                 )}
               </div>
 
-              <ul className="mt-3 grid grid-cols-3 gap-2 text-center md:mt-4">
+              <ul className={`mt-3 grid gap-2 text-center md:mt-4 ${drop.tiers.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                 {drop.tiers.map((t) => (
                   <li key={t.id} className="rounded-2xl border-4 border-ink bg-carta px-1 py-2 md:py-3">
                     <span className="block font-display text-base uppercase min-[400px]:text-lg md:text-2xl">{t.name}</span>

@@ -120,14 +120,14 @@ async function Tiers() {
             href="/drop"
             className={`card-pop group flex flex-col overflow-hidden p-5 transition-transform hover:-translate-y-1 ${colors[i % colors.length]}`}
           >
-            <div className="relative -mx-5 -mt-5 mb-4 aspect-[4/3] border-b-4 border-ink bg-white">
+            <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/10] border-b-4 border-ink bg-white">
               <Image
                 src={boxProdotto}
                 alt={`La Mistery Box ${t.name}: scatola nera con l'adesivo del logo`}
                 fill
                 placeholder="blur"
                 sizes="(min-width: 768px) 480px, 100vw"
-                className="object-cover"
+                className="object-contain py-2"
               />
             </div>
             <div className="flex items-start justify-between gap-2">
@@ -163,16 +163,6 @@ function Mystery() {
   return (
     <section aria-labelledby="mistero" className="mx-auto mt-16 max-w-5xl px-4 md:mt-24">
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10">
-        <div className="card-pop relative aspect-[3/4] overflow-hidden bg-ink md:order-2">
-          <Image
-            src={boxApertaLuce}
-            alt="Una Mistery Box socchiusa: dentro si vede solo una luce gialla"
-            fill
-            placeholder="blur"
-            sizes="(min-width: 768px) 480px, 100vw"
-            className="object-cover"
-          />
-        </div>
         <div>
           <SectionTitle id="mistero">Cosa c&apos;è dentro?</SectionTitle>
           <p className="mt-3 max-w-md text-lg">
@@ -186,6 +176,16 @@ function Mystery() {
               Cosa c&apos;era dentro →
             </Link>
           </div>
+        </div>
+        <div className="card-pop relative aspect-[3/4] overflow-hidden bg-ink">
+          <Image
+            src={boxApertaLuce}
+            alt="Una Mistery Box socchiusa: dentro si vede solo una luce gialla"
+            fill
+            placeholder="blur"
+            sizes="(min-width: 768px) 480px, 100vw"
+            className="object-cover"
+          />
         </div>
       </div>
     </section>
