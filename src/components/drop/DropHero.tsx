@@ -183,7 +183,7 @@ function HeroPhoto({ children }: { children: React.ReactNode }) {
         fetchPriority="high"
         placeholder="blur"
         sizes="(min-width: 768px) 448px, 100vw"
-        className="h-auto w-full md:[mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)] lg:hidden"
+        className="hero-fade h-auto w-full lg:hidden"
       />
       <div className="absolute inset-x-0 bottom-[34%] top-[46%] flex flex-col items-center justify-center px-4 text-center lg:static lg:items-start lg:p-0 lg:text-left">
         {children}
@@ -194,7 +194,7 @@ function HeroPhoto({ children }: { children: React.ReactNode }) {
 
 function DesktopBackdrop() {
   return (
-    <div className="absolute inset-y-0 right-0 hidden w-[46%] [mask-image:linear-gradient(to_right,transparent,#000_22%)] lg:block">
+    <div className="absolute inset-y-0 right-0 hidden w-[46%] [mask-image:linear-gradient(to_right,transparent,#000_9%)] lg:block">
       {/* sotto il computer è nascosta e non si scarica (lazy) */}
       <Image src={heroTelefono} alt="" fill fetchPriority="high" placeholder="blur" sizes="(min-width: 1024px) 560px, 1px" className="object-cover" />
     </div>
