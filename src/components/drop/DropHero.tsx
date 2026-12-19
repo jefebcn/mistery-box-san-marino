@@ -194,7 +194,7 @@ function HeroPhoto({ children }: { children: React.ReactNode }) {
 
 function DesktopBackdrop() {
   return (
-    <div className="absolute inset-y-0 right-0 hidden w-[46%] [mask-image:linear-gradient(to_right,transparent,#000_9%)] lg:block">
+    <div className="absolute inset-y-0 right-0 hidden w-[49%] [mask-image:linear-gradient(to_right,transparent,#000_4%)] lg:block">
       {/* sotto il computer è nascosta e non si scarica (lazy) */}
       <Image src={heroTelefono} alt="" fill fetchPriority="high" placeholder="blur" sizes="(min-width: 1024px) 560px, 1px" className="object-cover" />
     </div>
