@@ -10,7 +10,7 @@ export const site = {
   tagline: "Sorprese dal Titano",
   description:
     "Box a sorpresa da San Marino: abbigliamento, accessori e gadget. Escono a drop, a numero limitato: quando finiscono, finiscono.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mistery-box-san-marino.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://misterybox.shop",
   locale: "it_IT",
   timeZone: "Europe/Rome",
   // TikTok: lo aggiungiamo quando ci sarà l'account
