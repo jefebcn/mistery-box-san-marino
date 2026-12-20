@@ -83,11 +83,11 @@ export const faq: { group: string; color: "giallo" | "rosa" | "azzurro" | "carta
     items: [
       {
         q: "Posso cambiare la taglia?",
-        a: "No: dopo l'acquisto non facciamo cambi, per questo scegli bene taglia e vestibilità. Se hai comprato online, resta il diritto di recesso di 14 giorni.",
+        a: "No: dopo l'acquisto non facciamo cambi, per questo scegli bene tipo, taglia e vestibilità.",
       },
       {
         q: "Posso restituire la box?",
-        a: "Se l'hai comprata online sì: la legge ti dà 14 giorni per ripensarci. Trovi come fare nella pagina Spedizioni e resi. Le box comprate in negozio non si possono cambiare né restituire.",
+        a: "Una volta aperta no: è una sorpresa, e la sorpresa non si restituisce. Se l'hai comprata online e la box è ancora chiusa, mai aperta, hai 14 giorni per ripensarci: trovi come fare nella pagina Spedizioni e resi. Le box comprate in negozio non si possono cambiare né restituire.",
       },
       {
         q: "E se arriva rovinata?",

@@ -6,7 +6,7 @@ import { ContentShell, DraftNotice, PageHeader, Prose } from "@/components/Conte
 
 export const metadata: Metadata = {
   title: "Spedizioni e resi",
-  description: `Spedizione in Italia, San Marino e UE: Standard ${formatPriceShort(shipping.methods.standard.priceCents)} (72 ore) o Express ${formatPriceShort(shipping.methods.express.priceCents)} (24/48 ore). Standard gratis da ${formatPriceShort(shipping.freeStandardOverCents)}. Ritiro gratuito in negozio. Resi online in 14 giorni.`,
+  description: `Spedizione in Italia, San Marino e UE: Standard ${formatPriceShort(shipping.methods.standard.priceCents)} (72 ore) o Express ${formatPriceShort(shipping.methods.express.priceCents)} (24/48 ore). Standard gratis da ${formatPriceShort(shipping.freeStandardOverCents)}. Ritiro gratuito in negozio. Box aperta: niente resi né cambi.`,
   alternates: { canonical: "/spedizioni-e-resi" },
 };
 
@@ -45,29 +45,31 @@ export default function ShippingPage() {
         </ul>
         <p>Indirizzi e orari in <Link href="/dove-siamo">Dove siamo</Link>.</p>
 
-        <h2>Cambi</h2>
+        <h2>Box aperta? È tua</h2>
         <p>
-          Dopo l&apos;acquisto non facciamo cambi di taglia né di box: per questo scegli bene tipo, taglia e vestibilità.
-          Le box sono divise in uomo, donna e unisex, con taglie dalla XS alla XXL.
+          Una Mistery Box è una sorpresa: quello che compri è proprio scoprire cosa c&apos;è dentro. Per questo, una volta
+          aperta, la box non si restituisce e non si cambia, né online né in negozio. Non facciamo nemmeno cambi di taglia:
+          scegli bene tipo, taglia e vestibilità. Le box sono divise in uomo, donna e unisex, con taglie dalla XS alla XXL.
         </p>
 
-        <h2>Diritto di recesso (acquisti online)</h2>
+        <h2>Ripensamento: solo a box chiusa (acquisti online)</h2>
         <p>
-          Se hai comprato online hai 14 giorni dalla consegna per ripensarci, senza dover spiegare il motivo. Funziona così:
+          Se hai comprato online e la box è ancora chiusa, mai aperta, hai 14 giorni dalla consegna per ripensarci. Funziona
+          così:
         </p>
         <ul>
           <li>
             Scrivici a <a href={`mailto:${legal.email}`}>{legal.email}</a> con il codice dell&apos;ordine e la frase &quot;voglio
             esercitare il recesso&quot;.
           </li>
-          <li>Rimanda la box completa, con tutto il contenuto integro e non usato, entro 14 giorni dalla tua email.</li>
+          <li>Rimanda la box chiusa, così come l&apos;hai ricevuta, entro 14 giorni dalla tua email.</li>
           <li>Il costo della spedizione di ritorno è a carico tuo. In alternativa puoi riportarla in uno dei due negozi.</li>
           <li>
             Ti rimborsiamo entro 14 giorni dalla tua comunicazione, compresa la spedizione standard pagata all&apos;andata,
             con lo stesso metodo di pagamento. Possiamo aspettare di aver ricevuto la box prima di rimborsare.
           </li>
         </ul>
-        <p>Le box comprate in negozio non si possono cambiare né restituire dopo l&apos;acquisto.</p>
+        <p>Una box arrivata aperta da te non si può restituire. Le box comprate in negozio non si possono cambiare né restituire dopo l&apos;acquisto.</p>
 
         <h2>Pacco danneggiato o prodotto difettoso</h2>
         <p>

@@ -62,10 +62,13 @@ export default function TermsPage() {
 
         <h2>7. Recesso, cambi e garanzia</h2>
         <p>
-          Per gli acquisti online hai 14 giorni dalla consegna per recedere, e i prodotti hanno la garanzia legale di
-          conformità. Come fare è spiegato in <Link href="/spedizioni-e-resi">Spedizioni e resi</Link>. Il fatto che il
-          contenuto sia a sorpresa non è un difetto e non limita questi diritti. Non facciamo cambi di taglia. Gli
-          acquisti fatti in negozio non si possono cambiare né restituire, salvo la garanzia per i prodotti difettosi.
+          La Mistery Box si vende chiusa e il suo contenuto è una sorpresa: aprirla vuol dire usare il prodotto per quello
+          che è. Per gli acquisti online puoi recedere entro 14 giorni dalla consegna solo se la box è ancora chiusa e
+          integra, così come l&apos;hai ricevuta; una box aperta non si restituisce e non si cambia. Come fare è spiegato in{" "}
+          <Link href="/spedizioni-e-resi">Spedizioni e resi</Link>. Il fatto che il contenuto sia a sorpresa non è un
+          difetto. I prodotti hanno sempre la garanzia legale di conformità: se uno è difettoso lo ripariamo, lo
+          sostituiamo o lo rimborsiamo. Non facciamo cambi di taglia. Gli acquisti fatti in negozio non si possono cambiare
+          né restituire, salvo la garanzia per i prodotti difettosi.
         </p>
 
         <h2>8. Dati personali</h2>
