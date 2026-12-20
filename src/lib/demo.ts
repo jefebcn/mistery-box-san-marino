@@ -9,8 +9,8 @@ export const demoDrop: Drop = {
   number: 1,
   title: "Drop N° 001",
   status: "in_arrivo",
-  // sabato 16 gennaio 2027, ore 17:00 a San Marino
-  opensAt: "2027-01-16T16:00:00.000Z",
+  // mercoledì 6 gennaio 2027, ore 17:00 a San Marino
+  opensAt: "2027-01-06T16:00:00.000Z",
   description:
     "La prima box dal Titano. Dentro: abbigliamento, accessori e gadget scelti uno per uno. Cosa? Sorpresa.",
   tiers: [
