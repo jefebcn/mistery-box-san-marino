@@ -17,8 +17,8 @@ export const site = {
   social: {
     instagram: { handle: "@misterybox_sanmarino", url: "https://www.instagram.com/misterybox_sanmarino" },
   },
-  // TODO: email da confermare
-  email: "info@misteryboxsanmarino.com",
+  // Inoltrata con ImprovMX (record MX su Vercel DNS)
+  email: "info@misterybox.shop",
   whatsapp: { display: "+39 351 333 9543", url: "https://wa.me/393513339543" },
 } as const;
 
