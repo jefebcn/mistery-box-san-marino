@@ -1,4 +1,5 @@
 import { countries, legal, shipping, site, stores } from "@/content/site";
+import type { Drop } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 
 /**
@@ -278,5 +279,35 @@ ${textFooter()}`,
       `L'ordine ${o.code} è stato annullato.`,
     ),
     text: `${hi}\nil tuo ordine ${o.code} è stato annullato.\n${why}\n\n${textItems(o)}\n\n${textFooter()}`,
+  };
+}
+
+// ───────────────────────── Avviso agli iscritti ─────────────────────────
+
+/** Email a chi si è iscritto sul sito: il drop è aperto. */
+export function renderDropAlert(drop: Drop): RenderedEmail {
+  const n = `N° ${String(drop.number).padStart(3, "0")}`;
+  const url = `${site.url}/drop`;
+  const total = drop.tiers.reduce((sum, t) => sum + Math.max(0, t.stockTotal), 0);
+  const tiers = [...drop.tiers].sort((a, b) => a.priceCents - b.priceCents);
+  const why = `Ricevi questa email perché ti sei iscritto su ${site.url.replace(/^https?:\/\//, "")}. Per non riceverne più, rispondi «cancellami».`;
+  const button = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 18px"><tr><td style="background:${C.ink};border:3px solid ${C.ink};border-radius:99px">
+<a href="${url}" style="display:inline-block;padding:14px 28px;font-family:${FONT};font-size:18px;font-weight:900;text-transform:uppercase;color:${C.giallo};text-decoration:none">Vai al drop →</a>
+</td></tr></table>`;
+  return {
+    subject: `Il Drop ${n} è aperto 🎁`,
+    html: layout(
+      `Il Drop ${n} è aperto`,
+      C.giallo,
+      `<div style="background:${C.carta};border:3px solid ${C.ink};border-radius:14px;padding:14px 16px 2px;margin:0 0 16px">` +
+        p(`Ci siamo: le Mistery Box sono online <strong>adesso</strong>.`) +
+        p(`${total > 0 ? `${total} box in tutto. ` : ""}Quando finisce, finisce.`) +
+        `</div>` +
+        box("Le box", tiers.map((t) => `<strong>${esc(t.name)}</strong> · ${esc(formatPrice(t.priceCents))}${t.price3Cents ? ` <span style="white-space:nowrap">(3 a ${esc(formatPrice(t.price3Cents))})</span>` : ""}`)) +
+        button +
+        `<p style="margin:0 0 14px;font-family:${FONT};font-size:12px;line-height:1.5;color:#55555c">${esc(why)}</p>`,
+      `Le Mistery Box sono online adesso. Quando finisce, finisce.`,
+    ),
+    text: `Il Drop ${n} è aperto.\nLe Mistery Box sono online adesso${total > 0 ? `: ${total} box in tutto` : ""}. Quando finisce, finisce.\n\n${tiers.map((t) => `- ${t.name}: ${formatPrice(t.priceCents)}${t.price3Cents ? ` (3 a ${formatPrice(t.price3Cents)})` : ""}`).join("\n")}\n\nVai al drop: ${url}\n\n${why}\n\n${textFooter()}`,
   };
 }

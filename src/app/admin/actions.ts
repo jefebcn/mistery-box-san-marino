@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { sendOrderEmail } from "@/lib/email/send";
+import { emailReady, sendDropAlert, sendOrderEmail } from "@/lib/email/send";
+import { effectiveStatus, getCurrentDrop } from "@/lib/data";
 import { adminConfigProblem, checkPassword, endSession, requireAdmin, startSession } from "@/lib/admin/session";
 import { AdminError, adminRpc } from "@/lib/admin/api";
 import type { AdminOrder, OrderStatus } from "@/lib/admin/types";
@@ -169,6 +170,25 @@ export async function removeSubscriber(email: string): Promise<ActionState> {
     await adminRpc("admin_remove_subscriber", { p_email: email });
     refreshAdmin();
     return { ok: true, message: "Rimosso." };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// ───────────── Avviso agli iscritti ─────────────
+
+export async function alertSubscribers(): Promise<ActionState> {
+  await requireAdmin();
+  if (!emailReady()) return { ok: false, message: "Le email non sono ancora collegate: controlla RESEND_API_KEY ed EMAIL_FROM su Vercel." };
+  try {
+    const drop = await getCurrentDrop();
+    if (!drop) return { ok: false, message: "Non c'è nessun drop." };
+    if (effectiveStatus(drop) !== "aperto") return { ok: false, message: "Il drop non è ancora aperto: l'avviso si può mandare solo quando è online." };
+    const { sent, failed } = await sendDropAlert(drop);
+    refreshAdmin();
+    if (failed > 0) return { ok: false, message: `L'invio non è partito (${failed} email). Riprova tra qualche minuto: nessuno riceve l'avviso due volte.` };
+    if (sent === 0) return { ok: true, message: "Tutti gli iscritti hanno già ricevuto l'avviso." };
+    return { ok: true, message: sent === 1 ? "Avviso mandato a 1 iscritto." : `Avviso mandato a ${sent} iscritti.` };
   } catch (e) {
     return failure(e);
   }

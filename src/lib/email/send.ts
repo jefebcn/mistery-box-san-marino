@@ -2,7 +2,8 @@ import "server-only";
 import { site } from "@/content/site";
 import { db, isDbConfigured } from "@/lib/supabase";
 import { bankDetails, payPath } from "@/lib/payments/config";
-import { renderOrderEmail, type EmailKind, type EmailOrder } from "./templates";
+import { renderDropAlert, renderOrderEmail, type EmailKind, type EmailOrder } from "./templates";
+import type { Drop } from "@/lib/types";
 
 export type { EmailKind } from "./templates";
 
@@ -76,5 +77,49 @@ export async function sendPendingEmails(): Promise<void> {
     }
   } catch (e) {
     console.error("email in sospeso:", e instanceof Error ? e.message : e);
+  }
+}
+
+export type DropAlertResult = { sent: number; failed: number };
+
+/**
+ * Avvisa gli iscritti che il drop è aperto: un'email a testa (nessuno vede gli altri indirizzi),
+ * con Resend in un solo invio da massimo 100 (il limite del piano gratuito è 100 email al giorno).
+ * Chi l'ha già ricevuta non la riceve di nuovo: lo segna il registro drop_alerts.
+ * Se l'invio fallisce, toglie il segno e si può riprovare.
+ */
+export async function sendDropAlert(drop: Drop): Promise<DropAlertResult> {
+  if (!emailReady()) throw new Error("EMAIL_NON_PRONTE");
+  const emails = await rpc<string[]>("admin_alert_claim", { p_drop: drop.id, p_limit: 100 });
+  if (!emails || emails.length === 0) return { sent: 0, failed: 0 };
+
+  const msg = renderDropAlert(drop);
+  const replyTo = process.env.EMAIL_REPLY_TO || site.email;
+  try {
+    const res = await fetch(`${RESEND_URL}/emails/batch`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(
+        emails.map((to) => ({
+          from: process.env.EMAIL_FROM,
+          to: [to],
+          reply_to: replyTo,
+          subject: msg.subject,
+          html: msg.html,
+          text: msg.text,
+          headers: { "List-Unsubscribe": `<mailto:${replyTo}?subject=cancellami>` },
+          tags: [{ name: "tipo", value: "avviso_drop" }],
+        })),
+      ),
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    return { sent: emails.length, failed: 0 };
+  } catch (e) {
+    console.error("avviso iscritti:", e instanceof Error ? e.message : e);
+    await rpc("admin_alert_release", { p_drop: drop.id, p_emails: emails }).catch(() => {});
+    return { sent: 0, failed: emails.length };
   }
 }
